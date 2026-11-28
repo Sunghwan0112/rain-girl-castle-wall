@@ -13,3 +13,7 @@ creatures/*/blank.png
 creatures/*/check.png
 creatures/*/scale.txt
 creatures/walk-check.png
+level-backups/
+__pycache__/
+# made by tools/wallguide.py cut, not used: the see-through part is the painted mask (assets/map/wall-front-mask.png)
+assets/map/wall-front.png

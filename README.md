@@ -1,28 +1,111 @@
 # Rain Girl - The Castle Wall
 
-A small side-scrolling hunting game: a castle wall in the rain, and everything the rain has woken to catch - round after round, each stronger than the last.
+**[한국어](README.ko.md)**
 
-![the game in play: the rain girl at the foot of the wall, townspeople by the gate, a stone wolf on the wall-walk](docs/play.png)
+A side-scrolling hunting game whose every picture - the heroine, five monsters, three townspeople, the wall and the country behind
+it - was made with **[SpriteCast](https://github.com/Sunghwan0112/spritecast)**, for **about $3.40 of image-model calls**.
 
-Made as the side-view example for [SpriteCast](https://github.com/Sunghwan0112/spritecast). The girl is a 3D-guided character set
-(`"view": "side"`); the monsters and the townspeople have no 3D model of their own - each is one design, and its walk is drawn on the
-poses of a plain mannequin (`creature.py`, specs in [`creatures/`](creatures)); the wall and the country behind it were painted in 2D.
+![play: the rain girl walks past the gate guard and the herbalist, whose name plates open; she cuts a puddle twice with water flying, then fights a boar](docs/play.gif)
 
-## Play
+**[▶ Play in the browser](https://sunghwan0112.github.io/rain-girl-castle-wall/)** - arrows, **X** jump, **Z** cut.
+
+## What the pictures cost
+
+| | how it was made | pictures | cost |
+|---|---|---|---|
+| **The heroine** - walk, stand, two cuts with water, jump, a cut from the air, ladder climb, grab | drawn over her own 3D model seen from the side (`"view": "side"`) | 16 sheets, 2 single frames | ~$1.60 |
+| ... struck, worn out | drawn straight in 2D from her standing picture | 2 sheets | $0.12 |
+| **Five monsters** - stone wolf, boar, stag, puddle, storm cloud | one design each, a walk drawn on a mannequin's poses, a sheet for being struck | 15 pictures | $0.90 |
+| **Three townspeople** - guard, herbalist, boy | one design each, a walk drawn on a bald mannequin's poses | 6 pictures | $0.39 |
+| **The board** - the castle wall, sky, far country, ground, ladders, ledges, props | painted in 2D; the wall drawn over its own 3D model (a Tripo model made from words, seen from the side) | 7 pictures | ~$0.40 |
+
+No monster or townsperson has a 3D model of its own. The mannequins come with SpriteCast. The heroine's 3D model and rig were about
+75 Tripo credits, the wall's and the lanterns' models 20 each. Not counted: experiments, redraws, and a first, cartoon-style set of monsters that was thrown away.
+
+## How
+
+### A monster's walk: one design, a mannequin, eight frames
+
+A plain grey dog comes with SpriteCast - no coat, no face, its near legs red and its far legs blue. The image model is given the
+mannequin's walk and one design, and draws the design in each pose. The stone wolf's eight frames came out within 3 pixels of the
+mannequin's places.
+
+![the dog mannequin's walk above, the stone wolf drawn on it below](docs/made-wolf.png)
+
+**The mannequin takes the design's build first.** Drawn on the dog as it was, a short-legged boar and a long-legged stag both came out
+with a dog's legs. So the design's leg length, body depth and neck are read off its picture and the mannequin is stretched to them
+(free) - and each keeps its own shape:
+
+![a boar and a stag: the design, the walk on the dog as it was, the walk on the dog given their proportions](docs/made-fit.png)
+
+![the stone wolf, the boar and the stag walking, each at its own step](docs/made-walks.gif)
+
+In the game a walk's frame is read off the **distance walked**, so paws stay where they are set down at any speed - the boar's
+charge included.
+
+### People, the same way
+
+A bald man, woman and child. The design is drawn standing as the mannequin stands, then walking on its poses: the guard's cloak,
+buckles and keys and the herbalist's braid, satchel and skirt hem stay the same through all eight frames.
+
+![a bald man and woman mannequin walking, and the guard and the herbalist drawn on their poses](docs/made-people.png)
+
+![the guard and the herbalist walking, the rain girl beside them for size](docs/made-people.gif)
+
+### The heroine: her own 3D model, seen from the side
+
+She has many moves and a thing in her hand, so she is made the long way: a 3D model, rigged, each move rendered from the side and
+drawn over. One facing is drawn and the other is its mirror. The water of a cut is worked out from the umbrella's own path in 3D,
+so it leaves the tip where the tip is.
+
+![the cut from the air, its eight frames with their water](docs/made-heroine-cut.png)
+
+Two things she does not have a 3D clip for - struck, and worn out - were drawn straight in 2D from her standing picture:
+
+![struck and thrown back in four moments; worn out and sitting down in four](docs/made-heroine-2d.png)
+
+### Small things that make it a place
+
+- Whoever stands on the ground or the wall-walk stands *in* its top face, not on its far edge; grass blades cross in front of feet.
+- The wall is one picture drawn over its own 3D model, seen from the side like everyone on it: the walk runs in front of the battlements, the tower
+  rises behind it on its corbels ([`tools/wallguide.py`](tools/wallguide.py)). Drawn over grey blocks it came out flat. The lanterns too
+  are drawn over their own 3D model, seen from the front like the wall.
+- Up on a tower she is behind its front parapet, which goes see-through while she is there. On a ladder she is in front of it; the rails
+  above a ledge are in front of whoever stands on it. A ladder or a barrel stands in the grass as she does, its foot behind the blades.
+- The barrels can be stood on. The rope starts with a knot where it is tied, its knots even down to its frayed end.
+- Every cut-out goes through an AI cut-out, so no white paper is left between legs, rungs or brackets.
+- Lanterns warm whoever passes; lightning; banners that hang as cloth; mist; water dripping from the ledges - all code, no pictures.
+- The sound effects are made by the game - no sound files. The four songs (the title, the wall, from round 3 on, and a sung one for
+  the end) were made with Suno; each loops on its own, its end laid over its start.
+
+## The game
+
 - **Arrows** move and climb, **X** (or space) jumps, **Z** cuts - **Z** again for the second cut, **Z** in the air for the cut from above.
 - **Down + X** drops through a ledge. Under a hanging ladder: jump and hold **up**.
-- Catch all twelve inside the round's 100 seconds and the wall wakes again, stronger: more health, a harder touch, quicker, and more of them elite (bigger, gold-framed). No two are alike. Sooner or later she is worn out - how far she got is the score.
+- Catch all twelve inside the round's 100 seconds and the wall wakes again, stronger: more health, a harder touch, quicker, and more
+  of them elite (bigger, gold-framed). No two are alike. Sooner or later she is worn out - how far she got is the score.
 - **M**: sound off and on.
 
-Run it yourself: any static web server in this folder (`python3 -m http.server`), then open the page.
+### The leaderboard
 
-## The leaderboard
-![the title with this month's board](docs/title.png)
+![the title with the boards](docs/title.png)
 
-This month's best ten and the best three ever. [`ranking.js`](ranking.js) talks to a Supabase table
+This month's best ten and the best three ever. [`ranking.js`](ranking.js) talks to Supabase - the same table of scores as
+[Rain Girl](https://github.com/Sunghwan0112/rain-girl)'s, each row labelled with its game, this game's board a view of its own rows
 ([`supabase/schema.sql`](supabase/schema.sql): anyone may read and add, nobody may change; what a score may be is checked by the
-database). With no address in [`ranking-config.js`](ranking-config.js), or when the table cannot be reached, the board is kept in
-the player's own browser.
+database). When the board cannot be reached, it is kept in the player's own browser.
+
+## Run it yourself
+
+Any static web server in this folder (`python3 -m http.server`), then open the page. The specs the monsters and townspeople were made
+from are in [`creatures/`](creatures); the tools that painted the board in [`tools/`](tools).
+
+**Laying it out by hand**: `python3 tools/leveledit.py`, then open http://127.0.0.1:8794/index.html?edit. **E** switches between editing
+and playing. Drag the platforms (the line feet stand on), ladders, the rope, lanterns, banners, barrels, bushes, where the monsters start
+and where the townspeople pace; paint what goes in front of the characters and turns see-through, and cut holes in the wall (the arrow
+slits) - a brush, an eraser and polygons, mirrored across the middle. **Ctrl+S** saves `level.json` and the two masks; each save keeps
+the version before it in `level-backups/`.
 
 ## Licence
+
 The code is MIT; the art and the name are not - see [LICENSE](LICENSE).

@@ -50,14 +50,14 @@ export class Fx {
   }
 
   // a pool of warm light (a lantern): a wide soft one on the wall and a bright small one at the flame, breathing a little
-  glow(x, y, tint = 0xffb866) {
-    for (const [size, alpha] of [[620, 0.46], [240, 0.4], [110, 0.8]]) {          // (a wide pool on the wall, a bright one round the lamp, the flame itself)
+  glow(x, y, tint = 0xffb866) {          // (returns its three pictures: the editor moves a lantern by making them again)
+    return [[620, 0.46], [240, 0.4], [110, 0.8]].map(([size, alpha]) => {          // (a wide pool on the wall, a bright one round the lamp, the flame itself)
       const g = this.s.add.image(x, y, 'fx-glow').setBlendMode(ADD).setTint(tint).setAlpha(alpha).setDisplaySize(size, size).setDepth(-7.5)
-      this.s.tweens.add({ targets: g, alpha: alpha * 0.74, duration: rnd(700, 1400), yoyo: true, repeat: -1, ease: 'Sine.easeInOut' })
-    }
+      this.s.tweens.add({ targets: g, alpha: alpha * 0.74, duration: rnd(700, 1400), yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); return g
+    })
   }
   // the wall darker from y down for h px (up: darker toward y from above it - where a wall meets the ground)
-  shade(x, y, w, h, up = false, depth = -9.5) { this.s.add.image(x, y, 'fx-shade').setOrigin(0, up ? 1 : 0).setFlipY(up).setDisplaySize(w, h).setDepth(depth) }
+  shade(x, y, w, h, up = false, depth = -9.5) { return this.s.add.image(x, y, 'fx-shade').setOrigin(0, up ? 1 : 0).setFlipY(up).setDisplaySize(w, h).setDepth(depth) }
   // the wall darker beside something that stands out from it (a tower): from x to the right for w px, or (left) to the left
   shadeSide(x, y, w, h, left = false, depth = -9.5) { this.s.add.image(x, y, 'fx-side').setOrigin(left ? 1 : 0, 0).setFlipX(left).setDisplaySize(w, h).setDepth(depth) }
   // a shadow for something that walks; `cast` puts it on the floor under the thing, smaller and fainter the higher the thing is
@@ -94,7 +94,7 @@ export class Fx {
     this.t += dt; this.dt += dt
     if (this.dt > 170) {                                           // water gathers under the wooden ledges and the wall-walk's edge and falls
       this.dt = 0; const p = platforms[Math.floor(Math.random() * platforms.length)]
-      if (p.kind !== 'ground') { const x0 = Math.max(p.x0, cam.scrollX), x1 = Math.min(p.x1, cam.scrollX + this.W); if (x1 > x0) this.drip.emitParticleAt(rnd(x0, x1), p.y + (p.kind === 'ledge' ? 16 : 30), 1) }
+      if (p.kind !== 'ground' && p.kind !== 'barrel') { const x0 = Math.max(p.x0, cam.scrollX), x1 = Math.min(p.x1, cam.scrollX + this.W); if (x1 > x0) this.drip.emitParticleAt(rnd(x0, x1), p.y + (p.kind === 'ledge' ? 16 : 30), 1) }
     }
     while (this.t > 22) {
       this.t -= 22; const p = platforms[Math.floor(Math.random() * platforms.length)]

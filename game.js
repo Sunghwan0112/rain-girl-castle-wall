@@ -7,22 +7,32 @@ import { Fx } from './fx.js'                 // rain, light, shadows, the water 
 import * as sound from './sound.js'          // the sounds, made by the game - no sound files
 /* global Ranking */                         // the leaderboard (ranking.js, a plain script loaded before this one)
 
+// THE PLACEMENTS - platforms (the line feet stand on), ladders and ropes, lanterns, props, where the monsters and townspeople are - come from
+// level.json, laid out by hand in the editor (index.html?edit, served by tools/leveledit.py, which saves it). What is written below is used
+// only when level.json cannot be read.
+const LEVEL = await fetch('level.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+const EDIT = /[?&]edit\b/.test(location.search)
+
 const W = 1280, H = 720, WORLD_W = 3200, WORLD_H = 1080
 // THE BOARD. Every platform is stood on from above and passed through from below (down + jump drops through all but the ground).
-const PLATFORMS = [
+const PLATFORMS = LEVEL?.platforms ?? [
   { x0: 0, x1: WORLD_W, y: 1000, kind: 'ground' },
   { x0: 620, x1: 1040, y: 800, kind: 'ledge' }, { x0: 1420, x1: 1880, y: 800, kind: 'ledge' }, { x0: 2260, x1: 2620, y: 800, kind: 'ledge' },
   { x0: 120, x1: 3080, y: 600, kind: 'walk' },                                         // the walkway along the top of the wall
-  { x0: 120, x1: 480, y: 380, kind: 'tower' }, { x0: 2720, x1: 3080, y: 380, kind: 'tower' },
+  { x0: 120, x1: 480, y: 418, kind: 'tower' }, { x0: 2720, x1: 3080, y: 418, kind: 'tower' },          // (the towers' roofs: behind their front parapets)
 ]
 // A ladder goes from `top` (a platform's height: stepped off onto it) down to `bottom`. One that ends above the floor under it is
 // reached with a jump: jump, hold up, and she takes hold of it.
-const LADDERS = [
+const LADDERS = LEVEL?.ladders ?? [
   { x: 700, top: 800, bottom: 1000 }, { x: 1650, top: 800, bottom: 1000 }, { x: 2440, top: 800, bottom: 1000 },
   { x: 980, top: 600, bottom: 744 }, { x: 1500, top: 600, bottom: 744 }, { x: 2540, top: 600, bottom: 744 },
   { x: 1250, top: 600, bottom: 940, rope: true },
-  { x: 300, top: 380, bottom: 600 }, { x: 2900, top: 380, bottom: 600 },
+  { x: 300, top: 418, bottom: 600 }, { x: 2900, top: 418, bottom: 600 },
 ]
+// TOP_STEP: how far under a ladder's top (the platform's line) her feet point is when her lower foot leaves its top rung - the rung is 6 px
+// under the line, and in the climbing frames her lower foot is drawn 4-13 px over the point. From there she steps onto the platform: climbing
+// on, she showed the climbing pose with nothing under her feet (the user)
+const TOP_STEP = 16
 const SPEED = 230, JUMP = -560, GRAV = 1700, CLIMB = 150, BODY_W = 36, BODY_H = 118
 const READY_SPEED = 1.8            // the wind-up before the first cut, played faster than it was packed (a game's attack must answer the key)
 // A GAME IS ROUNDS. Everything on the wall is to be caught inside ROUND_S seconds; then it all wakes again, stronger - so every game ends, and
@@ -47,17 +57,17 @@ const MONSTERS = {
   cloud: { art: 'cloud', w: 100, h: 60, hp: 22, touch: 8, exp: 8, speed: 45, move: [126, 117], hurt: [116, 97], top: true },   // a storm cloud that drifts over a ledge
   pup: { art: 'pup', w: 96, h: 84, hp: 60, touch: 12, exp: 15, speed: 34, move: [133, 109], hurt: [113, 104], n: 8, step: 36.1 },  // a wolf of mossy stone: slow, hard
   // drawn with SpriteCast's creature.py (creatures/*.json): the walk on a dog mannequin given each one's own leg length and build
-  boar: { art: 'boar', w: 100, h: 66, hp: 45, touch: 10, exp: 12, speed: 24, move: [125, 86], hurt: [92, 88], n: 8, step: 17 },      // a boar of wet leaves: when she comes near on its floor it stops, then runs at her
-  stag: { art: 'stag', w: 64, h: 118, hp: 35, touch: 7, exp: 10, speed: 62, move: [105, 145], hurt: [111, 142], n: 8, step: 61.1 },  // a stag of rain mist: long-legged, quick
+  boar: { art: 'boar', w: 100, h: 66, hp: 45, touch: 10, exp: 12, speed: 24, move: [125, 86], hurt: [92, 88], n: 8, step: 17.2 },      // a boar of wet leaves: when she comes near on its floor it stops, then runs at her
+  stag: { art: 'stag', w: 64, h: 118, hp: 35, touch: 7, exp: 10, speed: 62, move: [105, 145], hurt: [111, 142], n: 8, step: 59.5 },  // a stag of rain mist: long-legged, quick
 }
-const SPAWNS = [
+const SPAWNS = LEVEL?.spawns ?? [
   ['blob', 0, 900], ['boar', 0, 1480], ['blob', 0, 2080], ['stag', 0, 2820],
   ['cloud', 1, 830], ['cloud', 2, 1650], ['cloud', 3, 2440],
   ['pup', 4, 820], ['stag', 4, 1560], ['pup', 4, 2300], ['blob', 5, 300], ['blob', 6, 2900],
 ]
 // DEPTH. The ground and the tops of the wall are seen a little from above: their pictures have a top face, and whoever stands on one stands
 // ON that face - SINK px under the picture's top edge - not on its far edge. What belongs to the wall (door, battlements) stays at the far edge.
-const SINK = { ground: 16, walk: 10, tower: 10 }
+const SINK = { ground: 16, walk: 10, tower: 10, ledge: 6 }          // (ledge: feet stand 6 px into the plank's top face - on its edge they looked perched: the user)
 const rnd = (a, b) => a + Math.random() * (b - a)
 const FONT = '"Trebuchet MS", "Segoe UI", "Noto Sans", sans-serif', TITLE = 'Georgia, "Times New Roman", serif'
 // Drawn straight in 2D from her standing picture (SpriteCast's creature.py, sheets of four moments - creatures/girl.json): struck and thrown
@@ -65,23 +75,30 @@ const FONT = '"Trebuchet MS", "Segoe UI", "Noto Sans", sans-serif', TITLE = 'Geo
 const GIRL_EXTRA = { hurt: [83, 150], down: [74, 140] }
 // The townspeople: each a design and a walk drawn on a bald mannequin's poses (creature.py). They pace a little, stand, and when she comes
 // near they turn to her and say the next of their lines. cell, step: their walk strips' (the px one whole step carries them).
+// (the steps measured again 2026-11-27 from the planted foot only - before, guard 83.7, herbalist 82.3, boy 44.2: their feet slid; boar 17, stag 61.1)
 const NPCS = [
-  { key: 'guard', title: 'ALDRIC  \u00b7  GATE GUARD', cell: [115, 193], step: 83.7, plat: 0, x: 410, x0: 365, x1: 470, speed: 34,
+  { key: 'guard', title: 'ALDRIC  \u00b7  GATE GUARD', cell: [115, 193], step: 94.2, plat: 0, x: 410, x0: 365, x1: 470, speed: 34,
     lines: ['Three days of rain. The wall has woken up.', 'Mind the wolves up on the wall-walk.', 'The boar runs at whoever stands still. So do not.'] },
-  { key: 'herbalist', title: 'MAREN  \u00b7  HERBALIST', cell: [98, 185], step: 82.3, plat: 0, x: 560, x0: 505, x1: 640, speed: 40,
+  { key: 'herbalist', title: 'MAREN  \u00b7  HERBALIST', cell: [98, 185], step: 89.4, plat: 0, x: 560, x0: 505, x1: 640, speed: 40,
     lines: ['Puddles hop. Clouds sulk. Catch them anyway.', 'A stag made of mist. Have you ever?', 'Bring me twenty and I will have rainwater for a year.'] },
-  { key: 'boy', title: 'PIP', cell: [62, 125], step: 44.2, plat: 4, x: 230, x0: 170, x1: 420, speed: 52,
+  { key: 'boy', title: 'PIP', cell: [62, 125], step: 47.4, plat: 4, x: 230, x0: 170, x1: 420, speed: 52,
     lines: ['I climbed the ladder all by myself!', 'Jump, then hold UP - you can grab the high ladders.', 'Press Z in the air. Go on, try it!'] },
 ]
 // The lights: each lantern's picture hangs from (x, y); its light is 34 px in and 44 px down. Four along the wall, and one each side of the two gates.
-const LANTERNS = [[860, 700], [1320, 700], [2060, 700], [2640, 700], [196, 800], [356, 800], [2796, 800], [2956, 800]]
+const LANTERNS = LEVEL?.lanterns ?? [[860, 700], [1320, 700], [2060, 700], [2640, 700], [196, 800], [356, 800], [2796, 800], [2956, 800]]
+// barrels and bushes against the foot of the wall: [x, picture]
+// the banners on the towers: [x, top] - each hangs as cloth from its pole at the top
+const BANNERS = LEVEL?.banners ?? [[190, 430], [410, 430], [2790, 430], [3010, 430]]
+const PROPS = LEVEL?.props ?? [[560, 'barrel'], [1150, 'bush'], [1960, 'bush'], [2180, 'barrel'], [2650, 'bush'], [60, 'bush'], [3140, 'bush']]
+if (LEVEL?.npcs) for (const n of NPCS) Object.assign(n, LEVEL.npcs[n.key] || {})          // (where each stands and paces; their words stay here)
 const KEYS = [[['\u2190', '\u2192'], 'move'], [['\u2191', '\u2193'], 'ladder'], [['X'], 'jump'], [['Z'], 'cut'], [['Z', 'Z'], 'second cut'], [['X', 'Z'], 'air cut'], [['\u2193', 'X'], 'drop down']]
 
 class Board extends Phaser.Scene {
   constructor() { super('board') }
   preload() {
     girl.preload(this, 'assets/raingirl/')
-    for (const k of ['sky', 'far', 'stone', 'ground', 'cap', 'ladder', 'rope', 'door', 'banner', 'plank', 'merlon', 'lantern', 'barrel', 'bush']) this.load.image(k, `assets/map/${k}.png`)
+    for (const k of ['sky', 'far', 'wall', 'ground', 'ladder', 'rope', 'banner', 'plank', 'lantern', 'barrel', 'bush']) this.load.image(k, `assets/map/${k}.png`)
+    this.load.image('wall-front-mask', 'assets/map/wall-front-mask.png'); this.load.image('wall-holes', 'assets/map/wall-holes.png')
     for (const [k, c] of Object.entries(GIRL_EXTRA)) this.load.spritesheet('girl-' + k, `assets/girl/${k}.png`, { frameWidth: c[0], frameHeight: c[1] })
     for (const n of NPCS) { this.load.spritesheet(`npc-${n.key}-walk`, `assets/npc/${n.key}-walk.png`, { frameWidth: n.cell[0], frameHeight: n.cell[1] }); this.load.image(`npc-${n.key}-stand`, `assets/npc/${n.key}-stand.png`) }
     for (const d of Object.values(MONSTERS)) for (const s of ['move', 'hurt']) this.load.spritesheet(`m-${d.art}-${s}`, `assets/monsters/${d.art}-${s}.png`, { frameWidth: d[s][0], frameHeight: d[s][1] })
@@ -108,8 +125,9 @@ class Board extends Phaser.Scene {
     this.monsters = SPAWNS.map(([type, plat, x]) => this.spawn(type, PLATFORMS[plat], x))
     this.camTarget = this.add.zone(this.p.x, this.p.y - 110, 1, 1)
     this.cameras.main.setBounds(0, 0, WORLD_W, WORLD_H).startFollow(this.camTarget, true, 0.12, 0.12)
+    if (EDIT) import('./editor.js').then((m) => { this.editor = m.attach(this, { PLATFORMS, LADDERS, LANTERNS, BANNERS, PROPS, SPAWNS, NPCS, MONSTERS, WORLD_W, WORLD_H }) })
     this.buildHud()
-    this.freeze = 0; this.mode = 'title'; this.run = { left: ROUND_S * 1000, score: 0, round: 1 }; this.showBoard()
+    this.freeze = 0; this.mode = 'title'; this.run = { left: ROUND_S * 1000, score: 0, round: 1 }; this.showBoard(); sound.music('title')
     window.GAME = this
   }
 
@@ -122,23 +140,20 @@ class Board extends Phaser.Scene {
     this.add.image(0, -40, 'sky').setOrigin(0).setScale(1.1).setScrollFactor(0.2, 0.3).setDepth(-30)
     // the country beyond the wall: seen over the battlements and past the wall's two ends, moving slower than the wall as she walks
     this.add.image(0, 1004, 'far').setOrigin(0, 1).setScale(1.25).setScrollFactor(0.3, 1).setDepth(-20).setTint(0xe4ecf4)
-    this.banners = []; const far = 1000 - SINK.ground + 3, top = SINK.walk                                                            // where the wall meets the ground; how far the copings rise over what is walked on
-    this.add.tileSprite(480, 600, 2240, 400, 'stone').setOrigin(0).setDepth(-10)                                   // the wall's face
-    this.fx.shade(480, 600 + 31, 2240, 80); this.fx.shade(480, far, 2240, 170, true)                                 // darker under the wall-walk and where it meets the ground
+    const far = 1000 - SINK.ground + 3, top = SINK.walk                                                            // where the wall meets the ground; how far the copings rise over what is walked on
+    // THE WALL IS ONE PICTURE, drawn over its own 3D model: a Tripo model made from words (a curtain wall with a tower set back behind its walk), seen
+    // from the walk's side and lit from the upper left, levelled, mirrored, the wall carried on to the board's middle by repeating one battlement
+    // period, the door of its other side put under the tower (tools/wallguide.py, art/wall3d/wall5.json); the right half is its mirror. Before:
+    // a tile laid twice with a line down the corner, then drawings over grey blocks - from 12 degrees (seen from above beside characters seen from
+    // the side), then from 6 (flat: a grey guide gives the image model no light to model the stone by).
+    this.wallAt = [26, 278]; this.buildWallLive(); this.add.image(...this.wallAt, 'wall-live').setOrigin(0).setDepth(-10)
+    this.buildFront()
+    this.fx.shade(480, far, 2240, 170, true)                                                                         // darker where it meets the ground
     for (const tx of [120, 2720]) {
-      // the two towers stand out from the wall: the same stone a shade darker, its courses on the wall's own lines (the picture begun 220 px higher),
-      // a shadow on the wall beside each, a pale line down the corner that catches the light
-      this.add.tileSprite(tx, 380, 360, 620, 'stone').setOrigin(0).setDepth(-9).setTint(0xc4c9d6).setTilePosition(tx === 120 ? 200 : 520, 1024 - 220)
-      const left = tx === 120, corner = left ? tx + 360 : tx
-      this.fx.shadeSide(corner, 600 + 31, 90, far - 631, !left); this.add.rectangle(corner + (left ? -1 : 1), 380 + 31, 2, far - 411, 0xeaf1fa, 0.22).setOrigin(0.5, 0).setDepth(-8.8)
-      this.fx.shade(tx, 380 + 31, 360, 70, false, -8.9); this.fx.shade(tx, 600 + 31, 360, 80, false, -8.9); this.fx.shade(tx, far, 360, 170, true, -8.9)   // under its own coping, under the wall-walk that passes in front of it, at its foot
-      this.add.image(tx + 180, far, 'door').setOrigin(0.5, 1).setDepth(-8)
-      for (const bx of [70, 290]) this.banners.push(this.add.rope(tx + bx, 430 + 75, 'banner', null, 9, false).setDepth(-8))      // (either side of the tower's ladder; a rope of 9 points down its length: it hangs and stirs. A rope is placed by its MIDDLE: 75 px down, or its pole stood up among the battlements)
-      for (let x = tx + 36; x < tx + 360; x += 72) this.add.image(x, 380 - top + 2, 'merlon').setOrigin(0.5, 1).setDepth(-8)
+      this.fx.shade(tx, far, 360, 170, true, -8.9)
+      // (either side of the tower's ladder; a rope of 9 points down its length: it hangs and stirs. A rope is placed by its MIDDLE: 75 px down, or its pole stood up among the battlements)
     }
-    for (let x = 520; x < 2720; x += 88) this.add.image(x, 600 - top + 2, 'merlon').setOrigin(0.5, 1).setDepth(-8)   // battlements along the far edge of the wall-walk
-    for (const [x, y] of LANTERNS) { this.add.image(x, y, 'lantern').setOrigin(0, 0).setDepth(-8); this.fx.glow(x + 34, y + 44) }
-    for (const [x, k] of [[560, 'barrel'], [1150, 'bush'], [1960, 'bush'], [2180, 'barrel'], [2650, 'bush'], [60, 'bush'], [3140, 'bush']]) this.add.image(x, far + 8, k).setOrigin(0.5, 1).setDepth(-7)   // against the wall, behind her
+    this.far = far; this.lanternVis = LANTERNS.map((q) => this.buildLantern(q)); this.bannerVis = BANNERS.map((q) => this.buildBanner(q)); this.propVis = PROPS.map((q) => this.buildProp(q)); this.makeBarrelTops()          // (against the wall, behind her)
     // the ground: its grass begins 30 px under the strip's top. In front of everyone, the blades of that same grass again, so that feet stand IN it
     this.add.tileSprite(0, 1000 - SINK.ground - 30, WORLD_W, 130, 'ground').setOrigin(0).setDepth(-6)
     // (only the blades' tips - the strip's first 34 rows, the last of them fading out: with the solid grass under them it was a second edge across the field)
@@ -146,22 +161,100 @@ class Board extends Phaser.Scene {
     c.drawImage(src, 0, 0, src.width, 34, 0, 0, src.width, 34); c.globalCompositeOperation = 'destination-in'
     const fade = c.createLinearGradient(0, 0, 0, 34); fade.addColorStop(0, '#000'); fade.addColorStop(0.8, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = fade; c.fillRect(0, 0, src.width, 34); blades.refresh()
     this.add.tileSprite(0, 1000 - 27, WORLD_W, 34, 'ground-front').setOrigin(0).setDepth(60).setTilePosition(420, 0)
-    for (const p of PLATFORMS) {                                                                                  // a ledge is the one walkway picture made as long as it; the wall-walk and the tower tops a course of coping stones
-      if (p.kind === 'ledge') { const k = (p.x1 - p.x0) / 480; this.add.image(p.x0, p.y - 3 * k, 'plank').setOrigin(0).setScale(k).setDepth(-5); this.fx.shade(p.x0 + 8, p.y + 14, p.x1 - p.x0 - 16, 56) }
-      else if (p.kind !== 'ground') this.add.tileSprite(p.x0 - 6, p.y - top, p.x1 - p.x0 + 12, 38, 'cap').setOrigin(0).setDepth(-5)
-    }
+    for (const p of PLATFORMS) this.buildLedge(p)
     // the world is not still: mist lying over the grass, and the dark leaves of bushes nearer than everything, sliding past faster than the board
     const mist = this.textures.createCanvas('mist', 512, 150), mc = mist.getContext()
     for (let i = 0; i < 26; i++) { const x = rnd(0, 512), y = rnd(50, 120), r = rnd(40, 90), g = mc.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(225,235,245,0.5)'); g.addColorStop(1, 'rgba(225,235,245,0)')
       for (const dx of [-512, 0, 512]) { mc.fillStyle = g; mc.save(); mc.translate(dx, 0); mc.fillRect(x - r, y - r, r * 2, r * 2); mc.restore() } }
-    mist.refresh(); this.mist = [this.add.tileSprite(0, 880, WORLD_W, 150, 'mist').setOrigin(0).setAlpha(0.3).setDepth(56), this.add.tileSprite(0, 500, WORLD_W, 150, 'mist').setOrigin(0).setAlpha(0.16).setDepth(-8.5)]
+    // (four plain pictures a band, laid end to end across the screen and moved by hand: as one long tiled strip that slid, the whole 3200 px strip was
+    // painted and sent to the graphics card again every frame - the game stuttered)
+    mist.refresh(); this.mist = []
+    for (const [y, alpha, depth, v] of [[880, 0.3, 56, 0.014], [500, 0.16, -8.5, -0.008]]) for (let i = 0; i < 4; i++) this.mist.push({ im: this.add.image(0, 0, 'mist').setOrigin(0).setAlpha(alpha).setDepth(depth).setScrollFactor(0), y, v, i, off: 0 })
     for (let x = 140; x < 3900; x += rnd(430, 640)) this.add.image(x, 1282 + rnd(0, 26), 'bush').setOrigin(0.5, 1).setScale(rnd(1.9, 2.5)).setFlipX(Math.random() < 0.5).setTint(0x0a1018).setAlpha(0.95).setScrollFactor(1.35).setDepth(220)
-    for (const l of LADDERS) {
-      const len = l.bottom - l.top
-      if (l.rope) this.add.image(l.x, l.top, 'rope').setOrigin(0.5, 0).setCrop(0, 0, 21, len).setDepth(-4)
-      else this.add.image(l.x, l.top - 12, 'ladder').setOrigin(0.5, 0).setCrop(0, 0, 54, len + 12).setDepth(-4)
-    }
+    for (const l of LADDERS) this.buildLadder(l)
   }
+
+  // Each placed thing's pictures are made in one place and kept on it (`vis`), so the editor can move it and make them again.
+  unbuild(vis) { for (const o of vis || []) { this.tweens.killTweensOf(o); o.destroy() } }
+  // A LADDER'S PICTURE, in pieces drawn at different depths (a rope hangs from where it leads; a ladder's rails rise 12 px above it):
+  //  - the rails above the platform it leads onto are IN FRONT of whoever stands there: it leans on that platform's front edge (the user:
+  //    "why does she stick out in front of the ladder?");
+  //  - where it crosses a painted front patch (a tower's parapet), in front of that patch (the user: "the ladder looks hidden by the wall");
+  //  - the rest behind the characters and in front of the ground's picture. One that reaches the ground ends ON its line, where feet do, so the
+  //    front blades cover its foot as they cover hers (the user: "the ladder in front of the second layer, as she stands" - it ran on past
+  //    the line, its foot over the solid grass; drawn behind the ground's picture instead, it was hidden too much). Its rungs run on across cuts.
+  buildLadder(l) {
+    this.unbuild(l.vis)
+    if (l.rope) return this.buildRope(l)
+    const key = 'ladder', w = 54, y0 = l.top - 12, ground = PLATFORMS.find((q) => q.kind === 'ground')
+    const y1 = Math.max(y0 + 8, ground && l.bottom >= ground.y - 2 ? ground.y : l.bottom)
+    const onto = PLATFORMS.some((q) => Math.abs(q.y - l.top) < 3 && l.x >= q.x0 - 30 && l.x <= q.x1 + 30), cap = onto ? l.top + 4 : y0
+    const fronts = (this.fronts || []).filter((f) => l.x + w / 2 > f.x0 && l.x - w / 2 < f.x1 && f.y1 > y0 && f.y0 < y1)
+    const cuts = [...new Set([y0, y1, cap, ...fronts.flatMap((f) => [f.y0, f.y1])].filter((y) => y >= y0 && y <= y1))].sort((a, b) => a - b)
+    const depth = (a, b) => (a < cap || fronts.some((f) => a >= f.y0 && b <= f.y1) ? 56 : -4)
+    l.vis = []
+    for (let k = 0; k + 1 < cuts.length; k++) { const a = cuts[k], b = cuts[k + 1]; if (b > a) l.vis.push(this.add.tileSprite(l.x, a, w, b - a, key).setOrigin(0.5, 0).setTilePosition(0, a - y0).setDepth(depth(a, b))) }
+  }
+  // A ROPE is one picture made for its length (the user: it looked broken in the middle - cut at any row and its frayed end put under it, its
+  // twist did not run on): k whole stretches of knots (the source's rows 30-285, a knot every 51 px, from a knot - where it is tied at the
+  // top, the user) and then the source's own last part (rows 30-350: five knots, the rope after the last, the frayed end). Every join falls
+  // just before a knot, which hides it. It is stretched a little to fit (k chosen so the stretch is least).
+  buildRope(l) {
+    const ground = PLATFORMS.find((q) => q.kind === 'ground'), y1 = ground && l.bottom >= ground.y - 2 ? ground.y : l.bottom, R = Math.max(40, y1 - l.top)
+    const k = Math.max(0, Math.round((R - 320) / 255)), H = 255 * k + 320, key = `rope-${k}`
+    if (!this.textures.exists(key)) {
+      const rs = this.textures.get('rope').getSourceImage(), c = this.textures.createCanvas(key, rs.width, H), g = c.getContext()
+      for (let i = 0; i < k; i++) g.drawImage(rs, 0, 30, rs.width, 255, 0, i * 255, rs.width, 255)
+      g.drawImage(rs, 0, 30, rs.width, 320, 0, k * 255, rs.width, 320); c.refresh()
+    }
+    l.vis = [this.add.image(l.x, l.top, key).setOrigin(0.5, 0).setDisplaySize(21, R).setDepth(-4)]
+  }
+  buildLedge(p) {           // a ledge is the one walkway picture made as long as it; the wall-walk and the tower roofs are in the wall's picture
+    this.unbuild(p.vis); p.vis = []; if (p.kind !== 'ledge') return
+    const k = (p.x1 - p.x0) / 480, s = SINK.ledge; p.vis = [this.add.image(p.x0, p.y - 3 * k - s, 'plank').setOrigin(0).setScale(k).setDepth(-5), this.fx.shade(p.x0 + 8, p.y + 14 - s, p.x1 - p.x0 - 16, 56)]
+  }
+  // a lantern seen from the front (its bracket comes toward us, art/lantern3d/): hung so that its glass is at the light's point, (x + 34, y + 44)
+  // of where it is placed (the numbers kept from the side-view lantern before it, so level.json's places still hold)
+  buildLantern(q) { const [x, y] = q; return [this.add.image(x + 34 - 12.5, y + 44 - 53, 'lantern').setOrigin(0, 0).setDepth(-8), ...this.fx.glow(x + 34, y + 44)] }
+  // a banner is a rope of 9 points down its length, so that it hangs and stirs (updateWorld); a rope is placed by its MIDDLE: 75 px under its top
+  buildBanner(q) { const [x, y] = q; return [this.add.rope(x, y + 75, 'banner', null, 9, false).setDepth(-8)] }
+  // THE WALL'S FRONT: what stands in front of whoever is up on a tower - its front parapet - painted by hand as a mask over the wall's picture
+  // (assets/map/wall-front-mask.png; in the editor, "투명 부분 칠하기"). Each painted patch is the wall's own pixels, drawn over the characters,
+  // and goes see-through by itself while she is inside it (updateWorld). The editor hands its mask over as `frontMask` while it paints.
+  // THE WALL'S HOLES: what is painted in the editor as "구멍" is cut out of the wall's picture - what is behind shows through (an arrow slit, a
+  // breach). assets/map/wall-holes.png; the editor hands its canvas over as `holeMask` while it paints. The wall is drawn from 'wall-live'.
+  buildWallLive() {
+    const tx = this.textures, wall = tx.get('wall').getSourceImage(), W = wall.width, H = wall.height
+    const live = tx.exists('wall-live') ? tx.get('wall-live') : tx.createCanvas('wall-live', W, H), c = live.getContext()
+    c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.drawImage(wall, 0, 0)
+    const holes = this.holeMask || (tx.exists('wall-holes') && tx.get('wall-holes').getSourceImage())
+    if (holes) { c.globalCompositeOperation = 'destination-out'; c.drawImage(holes, 0, 0, W, H); c.globalCompositeOperation = 'source-over' }
+    live.refresh()
+  }
+  buildFront() {
+    for (const f of this.fronts || []) f.im.destroy()
+    this.fronts = []; const tx = this.textures, mask = this.frontMask || (tx.exists('wall-front-mask') && tx.get('wall-front-mask').getSourceImage()); if (!mask) return
+    const wall = tx.get('wall-live').getSourceImage(), W = wall.width, H = wall.height          // (the wall with its holes)
+    const live = tx.exists('wall-front-live') ? tx.get('wall-front-live') : tx.createCanvas('wall-front-live', W, H), c = live.getContext()
+    c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.drawImage(wall, 0, 0); c.globalCompositeOperation = 'destination-in'; c.drawImage(mask, 0, 0, W, H)
+    c.globalCompositeOperation = 'source-over'; live.refresh()
+    // the patches: the mask's joined pieces on an 8 px grid, each its own picture (the one texture, cropped) so that each fades alone
+    const g = 8, gw = Math.ceil(W / g), gh = Math.ceil(H / g), sc = document.createElement('canvas'); sc.width = gw; sc.height = gh
+    const sx = sc.getContext('2d'); sx.drawImage(mask, 0, 0, gw, gh); const a = sx.getImageData(0, 0, gw, gh).data, seen = new Uint8Array(gw * gh)
+    for (let k = 0; k < gw * gh; k++) {
+      if (seen[k] || a[k * 4 + 3] < 8) continue
+      let x0 = gw, y0 = gh, x1 = 0, y1 = 0; const st = [k]; seen[k] = 1
+      while (st.length) {
+        const q = st.pop(), x = q % gw, y = (q / gw) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, n = ny * gw + nx; if (nx >= 0 && ny >= 0 && nx < gw && ny < gh && !seen[n] && a[n * 4 + 3] >= 8) { seen[n] = 1; st.push(n) } }
+      }
+      const bx = x0 * g, by = y0 * g, bw = Math.min(W, (x1 + 1) * g) - bx, bh = Math.min(H, (y1 + 1) * g) - by, [ox, oy] = this.wallAt
+      this.fronts.push({ x0: ox + bx, y0: oy + by, x1: ox + bx + bw, y1: oy + by + bh, im: this.add.image(ox, oy, 'wall-front-live').setOrigin(0).setCrop(bx, by, bw, bh).setDepth(55) })
+    }
+    for (const l of LADDERS) if (l.vis) this.buildLadder(l)          // (the ladders' pieces cut again against the new patches)
+  }
+  // a barrel or a bush stands IN the grass as she does: in front of the ground's picture (-6), behind the characters, the front blades over its foot
+  buildProp(q) { const [x, k] = q; return [this.add.image(x, this.far + 8, k).setOrigin(0.5, 1).setDepth(-5.5)] }
 
   spawn(type, plat, x) {
     const d = MONSTERS[type], hover = type === 'cloud' ? 60 : 0
@@ -181,7 +274,12 @@ class Board extends Phaser.Scene {
   }
 
   // ---- the girl -----------------------------------------------------------------------------------------------------------------
-  platformUnder(x, y) { return PLATFORMS.find((p) => Math.abs(p.y - y) < 3 && x >= p.x0 && x <= p.x1) }
+  // what can be stood on: the platforms, and the lid of every barrel (made from where the barrels stand: the editor moves them)
+  floors() { return this.barrelTops && this.barrelTops.length ? PLATFORMS.concat(this.barrelTops) : PLATFORMS }
+  // a barrel's lid is a little platform (the user: "let her stand on the barrels"): its top face is the picture's first 12 rows, the feet in
+  // the middle of it (row 7), 22 px either side of its middle
+  makeBarrelTops() { const top = this.far + 8 - 74 + 7; this.barrelTops = PROPS.filter((q) => q[1] === 'barrel').map(([x]) => ({ x0: x - 22, x1: x + 22, y: top, kind: 'barrel' })) }
+  platformUnder(x, y) { return this.floors().find((p) => Math.abs(p.y - y) < 3 && x >= p.x0 && x <= p.x1) }
   ladderAt(x, y, extra) { return LADDERS.find((l) => Math.abs(l.x - x) < 26 && y > l.top + 4 && y <= l.bottom + extra) }
 
   startAttack() {
@@ -223,7 +321,7 @@ class Board extends Phaser.Scene {
       const l = up && !p.noGrab && this.ladderAt(p.x, p.y, 24), lt = down && LADDERS.find((q) => Math.abs(q.x - p.x) < 26 && Math.abs(q.top - p.y) < 3)
       if (attack) return this.startAttack()
       if (l) { p.state = 'climb'; p.ladder = l; p.y = Math.min(p.y, l.bottom) }
-      else if (lt) { p.state = 'climb'; p.ladder = lt; p.y = lt.top + 8 }
+      else if (lt) { p.state = 'climb'; p.ladder = lt; p.y = lt.top + TOP_STEP + 2 }          // (down from the top: her feet on its top rung at once)
       else if (jump && down && p.on.kind !== 'ground') { p.state = 'air'; p.drop = p.on; p.vy = 80 }
       else if (jump) { p.state = 'air'; p.vy = JUMP; this.fx.puff(p.x, p.y); sound.jump() }
       else if (p.x < p.on.x0 || p.x > p.on.x1) { p.state = 'air'; p.vy = 0 }
@@ -240,7 +338,7 @@ class Board extends Phaser.Scene {
       const l = up && !p.noGrab && !p.hurt && this.ladderAt(p.x, p.y, 24)          // in the air under a ladder, up held: she takes hold of it
       if (l) { p.state = 'climb'; p.ladder = l; p.y = Math.min(p.y, l.bottom); p.vx = p.vy = 0; p.grabbing = true; this.endAirCut(); this.start('grab'); sound.grab() }
       else if (p.vy >= 0) {
-        const land = PLATFORMS.find((q) => q !== p.drop && py <= q.y && p.y >= q.y && p.x >= q.x0 && p.x <= q.x1)
+        const land = this.floors().find((q) => q !== p.drop && py <= q.y && p.y >= q.y && p.x >= q.x0 && p.x <= q.x1)
         if (land) {                                                              // (a long fall: she stays down a moment longer)
           const hard = p.vy > 700; this.fx.puff(p.x, land.y, hard); sound.land(hard)
           p.land = hard ? 260 : 90; p.y = land.y; p.vy = 0; p.on = land; p.state = 'ground'; p.drop = null; this.endAirCut()
@@ -250,7 +348,9 @@ class Board extends Phaser.Scene {
     } else if (p.state === 'climb') {
       const l = p.ladder, cy = p.grabbing ? 0 : (down ? 1 : 0) - (up ? 1 : 0); p.x = l.x; p.vx = 0; p.y += cy * CLIMB * dt / 1000; p.climbing = cy
       if (jump && ax) { p.state = 'air'; p.vx = ax * SPEED; p.vy = JUMP * 0.75; p.facing = ax > 0 ? 'east' : 'west'; p.noGrab = 300 }
-      else if (p.y <= l.top) { p.y = l.top; p.on = this.platformUnder(p.x, l.top) || PLATFORMS[0]; p.state = 'ground' }
+      else if (p.y <= l.top + TOP_STEP) {          // her feet past its top rung: onto the platform it leads to; a top that meets none keeps her on its top rung
+        const f = this.platformUnder(p.x, l.top); if (f) { p.y = l.top; p.on = f; p.state = 'ground' } else p.y = l.top + TOP_STEP
+      }
       else if (cy > 0 && p.y >= l.bottom) { const f = this.platformUnder(p.x, l.bottom); p.y = l.bottom; if (f) { p.on = f; p.state = 'ground' } else { p.state = 'air'; p.vy = 0; p.noGrab = 300 } }
     }
     p.x = Phaser.Math.Clamp(p.x, 20, WORLD_W - 20)
@@ -313,7 +413,7 @@ class Board extends Phaser.Scene {
     }
     this.sheet.setAlpha(this.flash * 0.5)
   }
-  floorUnder(x, y) { let f = null; for (const q of PLATFORMS) if (q.y >= y - 2 && x >= q.x0 && x <= q.x1 && (!f || q.y < f.y)) f = q; return f }
+  floorUnder(x, y) { let f = null; for (const q of this.floors()) if (q.y >= y - 2 && x >= q.x0 && x <= q.x1 && (!f || q.y < f.y)) f = q; return f }
 
   // an animation played as it is (and let run again if a pose had stopped it); one frame of an animation held still
   show(action) { const g = this.girl; if (g.current !== action + '-' + this.p.facing || this.posed) this.start(action) }
@@ -424,8 +524,10 @@ class Board extends Phaser.Scene {
   }
   updateNpcs(dt) {
     const p = this.p, s = dt / 1000
+    // one speaks at a time: whoever she is nearest to (two plates open side by side lay over each other)
+    const by = this.npcs.filter((o) => p.state !== 'down' && Math.abs(p.x - o.x) < 135 && Math.abs(p.y - o.y) < 70).sort((a, b) => Math.abs(p.x - a.x) - Math.abs(p.x - b.x))[0]
     for (const o of this.npcs) {
-      const near = p.state !== 'down' && Math.abs(p.x - o.x) < 135 && Math.abs(p.y - o.y) < 70; let walking = false
+      const near = o === by; let walking = false
       if (near) {
         o.dir = p.x >= o.x ? 1 : -1
         if (!o.near) {                                              // she has come up: the next line, on a plate over the head
@@ -458,8 +560,16 @@ class Board extends Phaser.Scene {
   // what stirs: the banners hang as cloth and move, the mist drifts
   updateWorld(dt) {
     const t = this.time.now
-    this.banners.forEach((b, k) => { const n = b.points.length; b.points.forEach((q, i) => { q.x = Math.sin(t * 0.0023 + i * 0.75 + k * 1.9) * (i / (n - 1)) ** 1.4 * 6 }); b.setDirty() })
-    this.mist[0].tilePositionX += dt * 0.014; this.mist[1].tilePositionX -= dt * 0.008
+    this.bannerVis.forEach(([b], k) => { const n = b.points.length; b.points.forEach((q, i) => { q.x = Math.sin(t * 0.0023 + i * 0.75 + k * 1.9) * (i / (n - 1)) ** 1.4 * 6 }); b.setDirty() })
+    const cam = this.cameras.main; for (const q of this.mist) { q.off += dt * q.v; q.im.setPosition(Math.round(q.i * 512 - ((cam.scrollX + q.off) % 512 + 512) % 512), Math.round(q.y - cam.scrollY)) }
+    // on a ladder she is in front of it (and of the parapet a tower's ladder leans on); anywhere else at her own depth - on a roof, behind the parapet
+    const p = this.p, gd = p.state === 'climb' ? 57 : 50; if (this.girl.body.depth !== gd) { this.girl.body.setDepth(gd); if (this.girl.effect) this.girl.effect.setDepth(gd + 1) }
+    // a painted front patch goes see-through while she is inside it (her middle, 60 px over her feet, within it or just round it), and comes back
+    const my = p.y - 60
+    for (const f of this.fronts) {
+      const inside = p.x > f.x0 - 20 && p.x < f.x1 + 20 && my > f.y0 - 40 && my < f.y1 + 40
+      const want = inside ? 0.25 : 1; f.im.alpha += (want - f.im.alpha) * Math.min(1, dt / 110)
+    }
   }
 
   // ---- what lies over the board: her level and health, what she has caught, the keys, the game's name as it opens -------------------
@@ -518,14 +628,14 @@ class Board extends Phaser.Scene {
     this.boardNames2.setText(ever.length ? ever.map(row).join('\n') : none); this.boardScores2.setText(ever.map(sc).join('\n'))
   }
   startRun() {
-    this.mode = 'run'; this.run = { left: ROUND_S * 1000, score: 0, round: 1 }; sound.start()
+    this.mode = 'run'; this.run = { left: ROUND_S * 1000, score: 0, round: 1 }; sound.start(); sound.music('field')
     this.tweens.add({ targets: [this.card, this.board], alpha: 0, duration: 400 }); this.banner('ROUND 1')
   }
   // all caught: the seconds left and the round itself are worth something, she gets her breath back, and everything wakes again one round stronger
   nextRound() {
     const p = this.p, r = this.run, bonus = r.round * 200 + Math.ceil(r.left / 1000) * 5; r.score += bonus; r.round++; r.left = ROUND_S * 1000
     p.hp = Math.min(p.maxhp, p.hp + Math.round(p.maxhp * 0.25)); this.say(p.x, p.y - 190, '+' + bonus, '#ffe27a', 26); sound.levelUp()
-    for (const m of this.monsters) this.wake(m, r.round); this.banner('ROUND ' + r.round)
+    for (const m of this.monsters) this.wake(m, r.round); this.banner('ROUND ' + r.round); if (r.round >= 3) sound.music('battle')          // (from round 3 the music hurries)
   }
   banner(words) {
     const b = this.add.text(W / 2, 150, words, { fontFamily: TITLE, fontSize: '46px', fontStyle: 'bold', color: '#ffe27a', stroke: '#141a26', strokeThickness: 7, letterSpacing: 8 }).setOrigin(0.5).setScrollFactor(0).setDepth(946).setAlpha(0)
@@ -539,7 +649,7 @@ class Board extends Phaser.Scene {
   }
   endRun() {
     if (this.mode !== 'run') return
-    const p = this.p, r = this.run; this.mode = 'over'; this.canAgain = false
+    const p = this.p, r = this.run; this.mode = 'over'; this.canAgain = false; sound.music('theme')
     this.result = { score: r.score, caught: p.kills, level: p.lv, round: r.round }
     this.endHead.setText('WORN OUT  \u00b7  ROUND ' + r.round); this.endScore.setText(String(r.score))
     this.endLine.setText(`${p.kills} caught   \u00b7   level ${p.lv}`); this.endAgain.setText('')
@@ -571,29 +681,35 @@ class Board extends Phaser.Scene {
       land: 0, airCut: false, hit: 0, toward: 1, beaten: false, down: 0, hp: 100, maxhp: 100, hurt: 0, safe: 0, lv: 1, exp: 0, kills: 0 })
     this.endAirCut(); this.extra.setAlpha(1); this.hideExtra(); this.hpShown = 100
     for (const m of this.monsters) this.wake(m, 1)
-    this.mode = 'title'; this.run = { left: ROUND_S * 1000, score: 0, round: 1 }; this.endBox.setVisible(false); this.card.setAlpha(1); this.board.setAlpha(1); this.cameras.main.fadeIn(400, 10, 14, 22)
+    sound.music('title'); this.mode = 'title'; this.run = { left: ROUND_S * 1000, score: 0, round: 1 }; this.endBox.setVisible(false); this.card.setAlpha(1); this.board.setAlpha(1); this.cameras.main.fadeIn(400, 10, 14, 22)
   }
 
   drawHud(dt) {
     const p = this.p, g = this.hud, need = 20 + 15 * (p.lv - 1), hp = Math.max(0, p.hp), x = 98, w = 220
     this.hpShown = Math.max(hp, this.hpShown + (hp - this.hpShown) * Math.min(1, dt / 260))          // what was just lost stays pale for a moment
     const bar = (y, h, part, colour) => { const bw = w * Phaser.Math.Clamp(part, 0, 1); if (bw >= 1) { g.fillStyle(colour); g.fillRoundedRect(x, y, bw, h, Math.min(h / 2, bw / 2)) } }
+    const say = (text, v) => { v = String(v); if (text.text !== v) text.setText(v) }
+    const now = [Math.round(this.hpShown), hp, p.maxhp, p.exp, p.lv].join(); const same = now === this.hudWas; this.hudWas = now
+    if (!same) {
     g.clear(); g.fillStyle(0x10151f, 0.74); g.fillRoundedRect(16, 12, 322, 78, 16); g.lineStyle(1.5, 0x8fa0bd, 0.35); g.strokeRoundedRect(16, 12, 322, 78, 16)
     // her level in a ring that fills as she gains experience
     g.fillStyle(0x10151f); g.fillCircle(56, 51, 30); g.lineStyle(5, 0x3b4458); g.strokeCircle(56, 51, 28)
     g.lineStyle(5, 0xf2c21b); g.beginPath(); g.arc(56, 51, 28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.001, p.exp / need)); g.strokePath()
     g.fillStyle(0x2a1c24); g.fillRoundedRect(x - 2, 42, w + 4, 20, 10)
     bar(44, 16, this.hpShown / p.maxhp, 0xf3dcc0); bar(44, 16, hp / p.maxhp, 0xe5484d); bar(46, 4, hp / p.maxhp - 0.03, 0xff8f8a)
-    this.hudLv.setText(p.lv); this.hudHp.setText(`${hp} / ${p.maxhp}`); this.hudExp.setText(`EXP  ${p.exp} / ${need}`)
+    say(this.hudLv, p.lv); say(this.hudHp, `${hp} / ${p.maxhp}`); say(this.hudExp, `EXP  ${p.exp} / ${need}`)
     // what she has caught: a raindrop and a number
     g.fillStyle(0x10151f, 0.74); g.fillRoundedRect(W - 148, 18, 132, 42, 21); g.lineStyle(1.5, 0x8fa0bd, 0.35); g.strokeRoundedRect(W - 148, 18, 132, 42, 21)
     g.fillStyle(0x7cc8ff); g.fillCircle(W - 122, 43, 8); g.fillTriangle(W - 129, 39, W - 115, 39, W - 122, 25); g.fillStyle(0xe6f5ff); g.fillCircle(W - 125, 44, 2.5)
-    this.hudKills.setText(this.run.score)
-    const s = Math.max(0, Math.ceil(this.run.left / 1000)); this.hudTime.setText(this.mode === 'run' ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '').setColor(s <= 15 ? '#ff8a80' : '#ffffff'); this.hudRound.setText(this.mode === 'run' ? 'ROUND ' + this.run.round : '')
+    }
+    say(this.hudKills, this.run.score)
+    const s = Math.max(0, Math.ceil(this.run.left / 1000)), late = s <= 15; say(this.hudTime, this.mode === 'run' ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''); say(this.hudRound, this.mode === 'run' ? 'ROUND ' + this.run.round : '')
+    if (this.late !== late) { this.late = late; this.hudTime.setColor(late ? '#ff8a80' : '#ffffff') }
   }
 
   update(time, delta) {
     const dt = Math.min(delta, 50)
+    if (this.editor?.on) { this.editor.update(dt); return }          // (the editor: everything holds while things are moved)
     if (this.freeze > 0) {                                   // a cut has landed: everything holds for a moment
       if (!this.held) { this.held = true; this.anims.pauseAll() }
       this.freeze -= dt; return
@@ -604,7 +720,7 @@ class Board extends Phaser.Scene {
     if (this.mode !== 'run') this.tap.jump = this.tap.attack = false
     else if (this.monsters.every((m) => m.dead > 900)) this.nextRound()
     else if ((this.run.left -= dt) <= 0) this.timeUp()
-    this.lightning(dt); this.updateGirl(dt); this.updateMonsters(dt); this.updateNpcs(dt); this.updateWorld(dt); this.drawHud(dt); this.fx.update(dt, this.cameras.main, PLATFORMS)
+    this.lightning(dt); this.updateGirl(dt); this.updateMonsters(dt); this.updateNpcs(dt); this.updateWorld(dt); this.drawHud(dt); this.fx.update(dt, this.cameras.main, this.floors())
   }
 }
 

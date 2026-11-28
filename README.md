@@ -3,24 +3,26 @@
 **[한국어](README.ko.md)**
 
 A side-scrolling hunting game whose every picture - the heroine, five monsters, three townspeople, the wall and the country behind
-it - was made with **[SpriteCast](https://github.com/Sunghwan0112/spritecast)**, for **about $3.40 of image-model calls**.
+it - was made with **[SpriteCast](https://github.com/Sunghwan0112/spritecast)** in about a day - an example of what you can build with it.
 
 ![play: the rain girl walks past the gate guard and the herbalist, whose name plates open; she cuts a puddle twice with water flying, then fights a boar](docs/play.gif)
 
-**[▶ Play in the browser](https://sunghwan0112.github.io/rain-girl-castle-wall/)** - arrows, **X** jump, **Z** cut.
+**[▶ Play in the browser](https://sunghwan0112.github.io/rain-girl-castle-wall/)** - arrows, **X** jump, **Z** cut. No install, no account: post your score and you are on the board below.
 
-## What the pictures cost
+[![The Castle Wall's leaderboard: this month's best ten and the best three ever, redrawn every half hour](leaderboard.svg)](https://sunghwan0112.github.io/rain-girl-castle-wall/)
 
-| | how it was made | pictures | cost |
-|---|---|---|---|
-| **The heroine** - walk, stand, two cuts with water, jump, a cut from the air, ladder climb, grab | drawn over her own 3D model seen from the side (`"view": "side"`) | 16 sheets, 2 single frames | ~$1.60 |
-| ... struck, worn out | drawn straight in 2D from her standing picture | 2 sheets | $0.12 |
-| **Five monsters** - stone wolf, boar, stag, puddle, storm cloud | one design each, a walk drawn on a mannequin's poses, a sheet for being struck | 15 pictures | $0.90 |
-| **Three townspeople** - guard, herbalist, boy | one design each, a walk drawn on a bald mannequin's poses | 6 pictures | $0.39 |
-| **The board** - the castle wall, sky, far country, ground, ladders, ledges, props | painted in 2D; the wall drawn over its own 3D model (a Tripo model made from words, seen from the side) | 7 pictures | ~$0.40 |
+## The pictures
 
-No monster or townsperson has a 3D model of its own. The mannequins come with SpriteCast. The heroine's 3D model and rig were about
-75 Tripo credits, the wall's and the lanterns' models 20 each. Not counted: experiments, redraws, and a first, cartoon-style set of monsters that was thrown away.
+| | how it was made | pictures |
+|---|---|---|
+| **The heroine** - walk, stand, two cuts with water, jump, a cut from the air, ladder climb, grab | drawn over her own 3D model seen from the side (`"view": "side"`) | 16 sheets, 2 single frames |
+| ... struck, worn out | drawn straight in 2D from her standing picture | 2 sheets |
+| **Five monsters** - stone wolf, boar, stag, puddle, storm cloud | one design each, a walk drawn on a mannequin's poses, a sheet for being struck | 15 pictures |
+| **Three townspeople** - guard, herbalist, boy | one design each, a walk drawn on a bald mannequin's poses | 6 pictures |
+| **The board** - the castle wall, sky, far country, ground, ladders, ledges, props | painted in 2D; the wall drawn over its own 3D model (a Tripo model made from words, seen from the side) | 7 pictures |
+
+No monster or townsperson has a 3D model of its own - the mannequins come with SpriteCast. The heroine, the wall and the lanterns
+have theirs (Tripo).
 
 ## How
 

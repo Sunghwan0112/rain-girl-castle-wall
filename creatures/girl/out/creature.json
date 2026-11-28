@@ -1,0 +1,18 @@
+{
+ "hurt": {
+  "cell": [
+   83,
+   150
+  ],
+  "n": 4,
+  "align": "bottom"
+ },
+ "down": {
+  "cell": [
+   74,
+   140
+  ],
+  "n": 4,
+  "align": "bottom"
+ }
+}

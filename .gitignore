@@ -1,0 +1,15 @@
+.DS_Store
+*.before-*
+# earlier versions kept beside the game while it was made
+old-v1/
+# the drawings the sprites were cut from, and what is made again for free (the sprites themselves are in assets/)
+art/
+creatures/*/mannequin/
+creatures/*/mannequin.json
+creatures/*/*-drawn.png
+creatures/*/*-prompt.txt
+creatures/*/walk-guide.*
+creatures/*/blank.png
+creatures/*/check.png
+creatures/*/scale.txt
+creatures/walk-check.png

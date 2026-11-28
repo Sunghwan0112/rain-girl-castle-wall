@@ -1,0 +1,16 @@
+{
+ "name": "girl",
+ "what": "the game's heroine (her design is given)",
+ "noun": "character",
+ "mannequin": false,
+ "height": 144,
+ "sheets": {
+  "hurt": {
+   "height": 144,
+   "moments": "she is struck by a blow from the right and thrown back. FIRST: standing as in image 2 at the instant the blow lands - flinching, her eyes squeezed shut, her shoulders hunched, the closed umbrella still in her right hand. SECOND: knocked backward - her body bent back and leaning to the left, both feet off the ground, her free arm flung out, the umbrella still gripped, her hair thrown forward over her face's side. THIRD: landing on her feet in a low stagger - knees bent, her free hand out for balance, her eyes opening. FOURTH: straightening up again with a determined frown, the umbrella held ready in front of her."
+  },
+  "down": {
+   "moments": "she is worn out and sits down - tired, not badly hurt. FIRST: swaying on her feet, her eyes half shut, the closed umbrella's tip resting on the ground like a walking stick. SECOND: sinking down onto her knees, leaning on the umbrella with both hands. THIRD: sitting back on her heels on the ground, her head bowed, the umbrella lying on the ground in front of her. FOURTH: the same as the third but slumped lower, her eyes closed, both hands in her lap."
+  }
+ }
+}

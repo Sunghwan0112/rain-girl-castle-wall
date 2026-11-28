@@ -1,0 +1,15 @@
+{
+ "name": "boar",
+ "style": "../art/style-girl.png",
+ "style_words": "an anime film illustration with natural, realistic proportions: a thin, fine dark line, smooth soft shading with gentle gradients, clear but natural colours and believable materials - not a cartoon mascot, no thick outline",
+ "frames": 8,
+ "mannequin": "dog",
+ "what": "a stout wild BOAR of the rainy woods - a heavy barrel-shaped body carried low on four short thick legs, a big wedge-shaped head held low with a long snout and two small tusks, small ears, a high bristly ridge along its back, a short thin tail; a coat of coarse dark wet bristles with patches of green moss on its shoulders. Standing on its four legs.",
+ "height": 82,
+ "sheets": {
+  "hurt": {
+   "height": 84,
+   "moments": "it is struck and falls apart into what it was made of - wet leaves. FIRST: struck from the right - its head and shoulders knocked back to the left, its forefeet off the ground, its eyes shut, bristles and drops of water flying off its shoulder. SECOND: staggering - its head hanging low, its legs buckling under it. THIRD: coming apart - its hindquarters and legs breaking up into a swirl of wet dead leaves and scraps of moss, only its head and shoulders still whole. FOURTH: a low heap of wet brown leaves and green moss lying on the ground, still."
+  }
+ }
+}

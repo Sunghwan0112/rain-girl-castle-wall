@@ -1,0 +1,39 @@
+Rain Girl - The Castle Wall is under two licences: one for its code, one for the game itself.
+
+1. THE CODE - MIT
+
+game.js, fx.js, sound.js, ranking.js, ranking-config.js, index.html, tools/ and supabase/ are under the MIT License:
+
+Copyright (c) 2026 Sunghwan Baek
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+2. THE GAME'S ART AND NAME - ALL RIGHTS RESERVED
+
+Copyright (c) 2026 Sunghwan Baek. All rights reserved.
+
+Everything in assets/, creatures/ and docs/ - the girl's sprites, the monsters, the townspeople, the castle wall and its country - and the name
+"Rain Girl" are not under the MIT License. You may play the game, and download these files to run it for yourself. You may not copy them
+into another work, publish them again, or sell them, in whole or in part, without written permission.
+
+Screenshots and videos of play are welcome.
+
+3. OTHER PEOPLE'S WORK - each under its own licence
+
+- phaser.min.js: Phaser 3, MIT, (c) Phaser Studio Inc.

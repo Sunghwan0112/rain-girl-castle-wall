@@ -1,0 +1,511 @@
+// raingirl, written by SpriteCast's export.py - an ES module for Phaser 3.
+//   import * as raingirl from './raingirl.js'
+//   preload() { raingirl.preload(this, 'assets/raingirl/') }        // the folder this file and the strips are in
+//   create()  { raingirl.create(this); this.girl = raingirl.add(this, 400, 300) }
+//   this.girl.play('walk', 'south-east'); this.girl.setPosition(x, y)   // x, y: the point between the feet
+// Facings: south, south-east, east, north-east, north, north-west, west, south-west. A facing the set has no drawing for (a set made
+// with "facings": 4 has the diagonals only, "cardinal" the cardinals) shows the nearest one it has; between two as near (east: south-east
+// or north-east; south-east: south or east) the one
+// shown last stays, so walking straight across does not flicker; with none shown yet, the one turned more toward the viewer.
+export const FACINGS = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west']
+export const NAME = "raingirl"
+export const SHADOW_ALPHA = 0.3
+export const ANIMS = {
+ "walk-east": {
+  "png": "walk-east.png",
+  "n": 8,
+  "cell": [
+   109,
+   144
+  ],
+  "anchor": [
+   54.5,
+   143.2
+  ],
+  "fps": 6.76,
+  "loop": true,
+  "shadow": null,
+  "effect": null
+ },
+ "idle-east": {
+  "png": "idle-east.png",
+  "n": 1,
+  "cell": [
+   109,
+   144
+  ],
+  "anchor": [
+   54.5,
+   143.2
+  ],
+  "fps": 6.76,
+  "loop": true,
+  "shadow": null,
+  "effect": null
+ },
+ "walk-west": {
+  "png": "walk-west.png",
+  "n": 8,
+  "cell": [
+   109,
+   144
+  ],
+  "anchor": [
+   54.5,
+   143.2
+  ],
+  "fps": 6.76,
+  "loop": true,
+  "shadow": null,
+  "effect": null
+ },
+ "idle-west": {
+  "png": "idle-west.png",
+  "n": 1,
+  "cell": [
+   109,
+   144
+  ],
+  "anchor": [
+   54.5,
+   143.2
+  ],
+  "fps": 6.76,
+  "loop": true,
+  "shadow": null,
+  "effect": null
+ },
+ "downward-east": {
+  "png": "downward-east.png",
+  "n": 8,
+  "cell": [
+   185,
+   179
+  ],
+  "anchor": [
+   92.5,
+   178.4
+  ],
+  "fps": 14.3,
+  "loop": false,
+  "shadow": null,
+  "effect": {
+   "png": "downward-east-effect.png",
+   "cell": [
+    389,
+    229
+   ],
+   "offset": [
+    58,
+    -42
+   ],
+   "n": 24,
+   "per": 3,
+   "cols": 4
+  }
+ },
+ "downward-west": {
+  "png": "downward-west.png",
+  "n": 8,
+  "cell": [
+   185,
+   179
+  ],
+  "anchor": [
+   92.5,
+   178.4
+  ],
+  "fps": 14.3,
+  "loop": false,
+  "shadow": null,
+  "effect": {
+   "png": "downward-west-effect.png",
+   "cell": [
+    389,
+    229
+   ],
+   "offset": [
+    -262,
+    -42
+   ],
+   "n": 24,
+   "per": 3,
+   "cols": 4
+  }
+ },
+ "backhand-east": {
+  "png": "backhand-east.png",
+  "n": 8,
+  "cell": [
+   174,
+   161
+  ],
+  "anchor": [
+   87.0,
+   159.0
+  ],
+  "fps": 14.3,
+  "loop": false,
+  "shadow": null,
+  "effect": {
+   "png": "backhand-east-effect.png",
+   "cell": [
+    648,
+    366
+   ],
+   "offset": [
+    -249,
+    -202
+   ],
+   "n": 24,
+   "per": 3,
+   "cols": 4
+  }
+ },
+ "backhand-west": {
+  "png": "backhand-west.png",
+  "n": 8,
+  "cell": [
+   174,
+   161
+  ],
+  "anchor": [
+   87.0,
+   159.0
+  ],
+  "fps": 14.3,
+  "loop": false,
+  "shadow": null,
+  "effect": {
+   "png": "backhand-west-effect.png",
+   "cell": [
+    648,
+    366
+   ],
+   "offset": [
+    -225,
+    -202
+   ],
+   "n": 24,
+   "per": 3,
+   "cols": 4
+  }
+ },
+ "ready-east": {
+  "png": "ready-east.png",
+  "n": 3,
+  "cell": [
+   110,
+   141
+  ],
+  "anchor": [
+   55.0,
+   139.9
+  ],
+  "fps": 9.0,
+  "loop": false,
+  "shadow": null,
+  "effect": null
+ },
+ "ready-west": {
+  "png": "ready-west.png",
+  "n": 3,
+  "cell": [
+   110,
+   141
+  ],
+  "anchor": [
+   55.0,
+   139.9
+  ],
+  "fps": 9.0,
+  "loop": false,
+  "shadow": null,
+  "effect": null
+ },
+ "recover-east": {
+  "png": "recover-east.png",
+  "n": 4,
+  "cell": [
+   138,
+   143
+  ],
+  "anchor": [
+   69.0,
+   142.4
+  ],
+  "fps": 9.0,
+  "loop": false,
+  "shadow": null,
+  "effect": null
+ },
+ "recover-west": {
+  "png": "recover-west.png",
+  "n": 4,
+  "cell": [
+   138,
+   143
+  ],
+  "anchor": [
+   69.0,
+   142.4
+  ],
+  "fps": 9.0,
+  "loop": false,
+  "shadow": null,
+  "effect": null
+ },
+ "recover1-east": {
+  "png": "recover1-east.png",
+  "n": 3,
+  "cell": [
+   197,
+   146
+  ],
+  "anchor": [
+   98.5,
+   145.4
+  ],
+  "fps": 9.0,
+  "loop": false,
+  "shadow": null,
+  "effect": null
+ },
+ "recover1-west": {
+  "png": "recover1-west.png",
+  "n": 3,
+  "cell": [
+   197,
+   146
+  ],
+  "anchor": [
+   98.5,
+   145.4
+  ],
+  "fps": 9.0,
+  "loop": false,
+  "shadow": null,
+  "effect": null
+ },
+ "jump-east": {
+  "png": "jump-east.png",
+  "n": 4,
+  "cell": [
+   136,
+   213
+  ],
+  "anchor": [
+   68.0,
+   212.6
+  ],
+  "fps": 9.0,
+  "loop": false,
+  "shadow": null,
+  "effect": null
+ },
+ "jump-west": {
+  "png": "jump-west.png",
+  "n": 4,
+  "cell": [
+   136,
+   213
+  ],
+  "anchor": [
+   68.0,
+   212.6
+  ],
+  "fps": 9.0,
+  "loop": false,
+  "shadow": null,
+  "effect": null
+ },
+ "jump_cut-east": {
+  "png": "jump_cut-east.png",
+  "n": 8,
+  "cell": [
+   160,
+   198
+  ],
+  "anchor": [
+   80.0,
+   197.2
+  ],
+  "fps": 14.3,
+  "loop": false,
+  "shadow": null,
+  "effect": {
+   "png": "jump_cut-east-effect.png",
+   "cell": [
+    402,
+    245
+   ],
+   "offset": [
+    33,
+    -41
+   ],
+   "n": 24,
+   "per": 3,
+   "cols": 4
+  }
+ },
+ "jump_cut-west": {
+  "png": "jump_cut-west.png",
+  "n": 8,
+  "cell": [
+   160,
+   198
+  ],
+  "anchor": [
+   80.0,
+   197.2
+  ],
+  "fps": 14.3,
+  "loop": false,
+  "shadow": null,
+  "effect": {
+   "png": "jump_cut-west-effect.png",
+   "cell": [
+    402,
+    245
+   ],
+   "offset": [
+    -275,
+    -41
+   ],
+   "n": 24,
+   "per": 3,
+   "cols": 4
+  }
+ },
+ "climb-east": {
+  "png": "climb-east.png",
+  "n": 8,
+  "cell": [
+   62,
+   143
+  ],
+  "anchor": [
+   31.0,
+   142.8
+  ],
+  "fps": 10.0,
+  "loop": true,
+  "shadow": null,
+  "effect": null
+ },
+ "climb-west": {
+  "png": "climb-west.png",
+  "n": 8,
+  "cell": [
+   62,
+   143
+  ],
+  "anchor": [
+   31.0,
+   142.8
+  ],
+  "fps": 10.0,
+  "loop": true,
+  "shadow": null,
+  "effect": null
+ },
+ "grab-east": {
+  "png": "grab-east.png",
+  "n": 3,
+  "cell": [
+   104,
+   170
+  ],
+  "anchor": [
+   52.0,
+   169.4
+  ],
+  "fps": 12.0,
+  "loop": false,
+  "shadow": null,
+  "effect": null
+ },
+ "grab-west": {
+  "png": "grab-west.png",
+  "n": 3,
+  "cell": [
+   104,
+   170
+  ],
+  "anchor": [
+   52.0,
+   169.4
+  ],
+  "fps": 12.0,
+  "loop": false,
+  "shadow": null,
+  "effect": null
+ }
+}
+
+const key = k => NAME + ':' + k
+
+export function preload(scene, base = '') {
+  for (const [k, a] of Object.entries(ANIMS)) {
+    scene.load.spritesheet(key(k), base + a.png, { frameWidth: a.cell[0], frameHeight: a.cell[1] })
+    if (a.shadow) scene.load.spritesheet(key(k) + ':shadow', base + a.shadow.png, { frameWidth: a.shadow.cell[0], frameHeight: a.shadow.cell[1] })
+    if (a.effect) scene.load.spritesheet(key(k) + ':effect', base + a.effect.png, { frameWidth: a.effect.cell[0], frameHeight: a.effect.cell[1] })
+  }
+}
+
+export function create(scene) {
+  for (const [k, a] of Object.entries(ANIMS)) {
+    if (!scene.anims.exists(key(k)))
+      scene.anims.create({ key: key(k), frames: scene.anims.generateFrameNumbers(key(k), { start: 0, end: a.n - 1 }), frameRate: a.fps, repeat: a.loop ? -1 : 0 })
+    if (a.effect && !scene.anims.exists(key(k) + ':effect'))          // a swing's effect: `per` cells to each body frame, so at `per` times the pace
+      scene.anims.create({ key: key(k) + ':effect', frames: scene.anims.generateFrameNumbers(key(k) + ':effect', { start: 0, end: a.effect.n - 1 }), frameRate: a.fps * a.effect.per, repeat: a.loop ? -1 : 0 })
+  }
+}
+
+// A character on the scene: the body sprite, its shadow under it, and over it the effect of a swing (water, flame, leaves ...: shown
+// only in the animations that have one). `depth` is the body's; the shadow is drawn at shadowDepth, the effect at effectDepth.
+export function add(scene, x, y, { scale = 1, depth = 0, shadowDepth = -1, effectDepth = depth + 1 } = {}) {
+  const shadow = scene.add.sprite(x, y, key("idle-east") + ':shadow', 0).setAlpha(SHADOW_ALPHA).setDepth(shadowDepth)
+  const body = scene.add.sprite(x, y, key("idle-east"), 0).setDepth(depth)
+  const effect = scene.add.sprite(x, y, key("idle-east"), 0).setDepth(effectDepth).setVisible(false)
+  const c = { body, shadow, effect, x, y, scale, current: null, facing: null,
+    has(action, facing) { return (action + '-' + facing) in ANIMS },
+    // the facing drawn for this action nearest to the one asked for (itself when it is drawn)
+    nearest(action, facing) {
+      if (c.has(action, facing)) return facing
+      const i = FACINGS.indexOf(facing); let best = null, bd = 99
+      FACINGS.forEach((f, j) => {
+        if (!c.has(action, f)) return
+        const dd = Math.min(Math.abs(i - j), 8 - Math.abs(i - j))
+        // between two as near: the one shown last, else the one turned more toward the viewer (west: south-west)
+        const toViewer = x => { const k = FACINGS.indexOf(x); return Math.min(k, 8 - k) }
+        if (dd < bd || (dd === bd && best !== c.facing && (f === c.facing || toViewer(f) < toViewer(best)))) { best = f; bd = dd }
+      })
+      return best
+    },
+    play(action, facing, restart = false) {
+      const f = c.nearest(action, facing)
+      if (!f) return c
+      c.facing = f
+      const k = action + '-' + f, a = ANIMS[k]
+      if (!a || (k === c.current && !restart && (a.loop || body.anims.isPlaying))) return c
+      c.current = k
+      body.setOrigin(a.anchor[0] / a.cell[0], a.anchor[1] / a.cell[1]).play(key(k), false)
+      shadow.setVisible(!!a.shadow)
+      if (a.shadow) shadow.setTexture(key(k) + ':shadow', 0).setOrigin((a.anchor[0] - a.shadow.offset[0]) / a.shadow.cell[0], (a.anchor[1] - a.shadow.offset[1]) / a.shadow.cell[1])
+      effect.setVisible(!!a.effect)
+      if (a.effect) effect.setOrigin((a.anchor[0] - a.effect.offset[0]) / a.effect.cell[0], (a.anchor[1] - a.effect.offset[1]) / a.effect.cell[1]).play(key(k) + ':effect', false)
+      else effect.anims.stop()
+      return c
+    },
+    setPosition(nx, ny) { c.x = nx; c.y = ny; body.setPosition(nx, ny); shadow.setPosition(nx, ny); effect.setPosition(nx, ny); return c },
+    setScale(s) { c.scale = s; body.setScale(s); shadow.setScale(s); effect.setScale(s); return c },
+    setDepth(d, sd = shadowDepth, ed = d + 1) { body.setDepth(d); shadow.setDepth(sd); effect.setDepth(ed); return c },
+    destroy() { body.destroy(); shadow.destroy(); effect.destroy() },
+  }
+  // the shadow shows the body's frame, read every step (a paused or hand-set frame is followed too)
+  const follow = () => { const f = body.anims.currentFrame; if (f && shadow.visible && shadow.frame.name !== f.index - 1) shadow.setFrame(f.index - 1) }
+  scene.events.on('postupdate', follow)
+  body.once('destroy', () => scene.events.off('postupdate', follow))
+  return c.setScale(scale).play("idle", "east")
+}

@@ -1,0 +1,15 @@
+{
+ "name": "stag",
+ "style": "../art/style-girl.png",
+ "style_words": "an anime film illustration with natural, realistic proportions: a thin, fine dark line, smooth soft shading with gentle gradients, clear but natural colours and believable materials - not a cartoon mascot, no thick outline",
+ "frames": 8,
+ "mannequin": "dog",
+ "what": "a slender young STAG of the rain mist - a small light body high up on four very long, thin legs, a long neck held upright, a narrow head with large ears and short antlers like bare wet branches, a short tail; a smooth pale grey-blue coat, darker along the back, wet with rain. Standing on its four legs.",
+ "height": 140,
+ "sheets": {
+  "hurt": {
+   "height": 138,
+   "moments": "it is struck and melts away into what it was made of - rain mist. FIRST: struck from the right - its neck and head thrown back to the left, its forelegs lifted off the ground, its eyes shut, drops of water flying off its neck. SECOND: staggering - its long legs splayed wide and bending, its head hanging low. THIRD: melting away - its legs and body thinning into drifting pale mist from the hooves up, only its neck, head and antlers still clear. FOURTH: a low thin patch of pale mist lying over the ground, with a few last raindrops falling into it, still."
+  }
+ }
+}

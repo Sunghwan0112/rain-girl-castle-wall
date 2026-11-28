@@ -1,0 +1,19 @@
+{
+ "walk": {
+  "cell": [
+   125,
+   86
+  ],
+  "n": 8,
+  "align": "bottom",
+  "step": 17.0
+ },
+ "hurt": {
+  "cell": [
+   92,
+   88
+  ],
+  "n": 4,
+  "align": "bottom"
+ }
+}

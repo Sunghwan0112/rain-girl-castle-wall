@@ -55,10 +55,11 @@ const CUTS = {
 const MONSTERS = {
   blob: { art: 'puddle', w: 84, h: 50, hp: 30, touch: 6, exp: 5, speed: 70, move: [115, 128], hurt: [105, 80] },                 // a puddle that hops along the ground
   cloud: { art: 'cloud', w: 100, h: 60, hp: 22, touch: 8, exp: 8, speed: 45, move: [126, 117], hurt: [116, 97], top: true },   // a storm cloud that drifts over a ledge
-  pup: { art: 'pup', w: 96, h: 84, hp: 60, touch: 12, exp: 15, speed: 34, move: [133, 109], hurt: [113, 104], n: 8, step: 36.1 },  // a wolf of mossy stone: slow, hard
+  pup: { art: 'pup', w: 96, h: 84, hp: 60, touch: 12, exp: 15, speed: 34, move: [121, 108], hurt: [113, 104], n: 8, step: 39.2 },  // a wolf of mossy stone: slow, hard
   // drawn with SpriteCast's creature.py (creatures/*.json): the walk on a dog mannequin given each one's own leg length and build
+// (the wolf's and the stag's walks drawn again 2026-11-28 on the mannequin of four colours - every leg its own - straight from the side)
   boar: { art: 'boar', w: 100, h: 66, hp: 45, touch: 10, exp: 12, speed: 24, move: [125, 86], hurt: [92, 88], n: 8, step: 17.2 },      // a boar of wet leaves: when she comes near on its floor it stops, then runs at her
-  stag: { art: 'stag', w: 64, h: 118, hp: 35, touch: 7, exp: 10, speed: 62, move: [105, 145], hurt: [111, 142], n: 8, step: 59.5 },  // a stag of rain mist: long-legged, quick
+  stag: { art: 'stag', w: 64, h: 118, hp: 35, touch: 7, exp: 10, speed: 62, move: [110, 146], hurt: [111, 142], n: 8, step: 60.0 },  // a stag of rain mist: long-legged, quick
 }
 const SPAWNS = LEVEL?.spawns ?? [
   ['blob', 0, 900], ['boar', 0, 1480], ['blob', 0, 2080], ['stag', 0, 2820],
@@ -75,11 +76,12 @@ const FONT = '"Trebuchet MS", "Segoe UI", "Noto Sans", sans-serif', TITLE = 'Geo
 const GIRL_EXTRA = { hurt: [83, 150], down: [74, 140] }
 // The townspeople: each a design and a walk drawn on a bald mannequin's poses (creature.py). They pace a little, stand, and when she comes
 // near they turn to her and say the next of their lines. cell, step: their walk strips' (the px one whole step carries them).
+// (the guard's and the herbalist's walks drawn again 2026-11-28 on the mannequin of four colours - every limb its own)
 // (the steps measured again 2026-11-27 from the planted foot only - before, guard 83.7, herbalist 82.3, boy 44.2: their feet slid; boar 17, stag 61.1)
 const NPCS = [
-  { key: 'guard', title: 'ALDRIC  \u00b7  GATE GUARD', cell: [115, 193], step: 94.2, plat: 0, x: 410, x0: 365, x1: 470, speed: 34,
+  { key: 'guard', title: 'ALDRIC  \u00b7  GATE GUARD', cell: [108, 191], step: 90.1, plat: 0, x: 410, x0: 365, x1: 470, speed: 34,
     lines: ['Three days of rain. The wall has woken up.', 'Mind the wolves up on the wall-walk.', 'The boar runs at whoever stands still. So do not.'] },
-  { key: 'herbalist', title: 'MAREN  \u00b7  HERBALIST', cell: [98, 185], step: 89.4, plat: 0, x: 560, x0: 505, x1: 640, speed: 40,
+  { key: 'herbalist', title: 'MAREN  \u00b7  HERBALIST', cell: [101, 184], step: 88.4, plat: 0, x: 560, x0: 505, x1: 640, speed: 40,
     lines: ['Puddles hop. Clouds sulk. Catch them anyway.', 'A stag made of mist. Have you ever?', 'Bring me twenty and I will have rainwater for a year.'] },
   { key: 'boy', title: 'PIP', cell: [62, 125], step: 47.4, plat: 4, x: 230, x0: 170, x1: 420, speed: 52,
     lines: ['I climbed the ladder all by myself!', 'Jump, then hold UP - you can grab the high ladders.', 'Press Z in the air. Go on, try it!'] },

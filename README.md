@@ -28,9 +28,9 @@ have theirs (Tripo).
 
 ### A monster's walk: one design, a mannequin, eight frames
 
-A plain grey dog comes with SpriteCast - no coat, no face, its near legs red and its far legs blue. The image model is given the
-mannequin's walk and one design, and draws the design in each pose. The stone wolf's eight frames came out within 3 pixels of the
-mannequin's places.
+A plain grey dog comes with SpriteCast - no coat, no face, every leg its own colour: the near ones red (fore) and yellow (hind), the far
+ones blue and green. The image model is given the mannequin's walk and one design, and draws the design in each pose. The stone wolf's
+eight frames put every leg on the mannequin's leg of its colour, their middles within 8 pixels of the mannequin's.
 
 ![the dog mannequin's walk above, the stone wolf drawn on it below](docs/made-wolf.png)
 
@@ -47,7 +47,7 @@ charge included.
 
 ### People, the same way
 
-A bald man, woman and child. The design is drawn standing as the mannequin stands, then walking on its poses: the guard's cloak,
+A bald man, woman and child, each arm and leg its own colour. The design is drawn standing as the mannequin stands, then walking on its poses: the guard's cloak,
 buckles and keys and the herbalist's braid, satchel and skirt hem stay the same through all eight frames.
 
 ![a bald man and woman mannequin walking, and the guard and the herbalist drawn on their poses](docs/made-people.png)

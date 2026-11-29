@@ -2,10 +2,10 @@
 
 **[한국어](README.ko.md)**
 
-A side-scrolling hunting game whose every picture - the heroine, five monsters, three townspeople, the wall and the country behind
+A side-scrolling hunting game whose every picture - the heroine in three looks, five monsters, three townspeople, the wall and the country behind
 it - was made with **[SpriteCast](https://github.com/Sunghwan0112/spritecast)** in about a day - an example of what you can build with it.
 
-![play: the rain girl walks past the gate guard and the herbalist, whose name plates open; she cuts a puddle twice with water flying, then fights a boar](docs/play.gif)
+![play: the rain girl walks past the gate guard and the herbalist, whose name plates open; she cuts a puddle twice with water flying, levels up to 5 and puts on a knight's armour, then walks on and cuts again](docs/play.gif)
 
 **[▶ Play in the browser](https://sunghwan0112.github.io/rain-girl-castle-wall/)** - arrows, **X** jump, **Z** cut. No install, no account: post your score and you are on the board below.
 
@@ -15,14 +15,14 @@ it - was made with **[SpriteCast](https://github.com/Sunghwan0112/spritecast)** 
 
 | | how it was made | pictures |
 |---|---|---|
-| **The heroine** - walk, stand, two cuts with water, jump, a cut from the air, ladder climb, grab | drawn over her own 3D model seen from the side (`"view": "side"`) | 16 sheets, 2 single frames |
-| ... struck, worn out | drawn straight in 2D from her standing picture | 2 sheets |
+| **The heroine, in three looks** - walk, stand, two cuts with water, the wind-up and the way back, jump, a cut from the air, ladder climb, grab | drawn on SpriteCast's girl mannequin, with no 3D model of her: one set of guides drawn three times - a raincoat and umbrella, a knight (level 5), a grander knight with a longer sword (level 10) | a design, a walk and 9 moves a look |
+| ... struck, worn out | sheets of four moments, drawn from each look | 2 sheets a look |
 | **Five monsters** - stone wolf, boar, stag, puddle, storm cloud | one design each, a walk drawn on a mannequin's poses, a sheet for being struck | 15 pictures |
 | **Three townspeople** - guard, herbalist, boy | one design each, a walk drawn on a bald mannequin's poses | 6 pictures |
 | **The board** - the castle wall, sky, far country, ground, ladders, ledges, props | painted in 2D; the wall drawn over its own 3D model (a Tripo model made from words, seen from the side) | 7 pictures |
 
-No monster or townsperson has a 3D model of its own - the mannequins come with SpriteCast. The heroine, the wall and the lanterns
-have theirs (Tripo).
+Nothing that moves has a 3D model of its own - not even the heroine now: the mannequins come with SpriteCast. Only the wall and the
+lanterns have theirs (Tripo).
 
 ## How
 
@@ -54,17 +54,19 @@ buckles and keys and the herbalist's braid, satchel and skirt hem stay the same 
 
 ![the guard and the herbalist walking, the rain girl beside them for size](docs/made-people.gif)
 
-### The heroine: her own 3D model, seen from the side
+### The heroine: on the girl mannequin, in three looks
 
-She has many moves and a thing in her hand, so she is made the long way: a 3D model, rigged, each move rendered from the side and
-drawn over. One facing is drawn and the other is its mirror. The water of a cut is worked out from the umbrella's own path in 3D,
-so it leaves the tip where the tip is.
+She was first drawn over a 3D model of her own. Now she is drawn on SpriteCast's girl mannequin like everyone else: its walk, and
+Mixamo's moves carried onto it - a downward cut, a backhand, a jump, a ladder - with a magenta stick in its hand for her umbrella or
+sword, and the poses between two moves made from them. The drawing follows the mannequin's pose and its proportions, so the same
+guides drawn three times give three looks that move exactly alike; she puts on the next at levels 5 and 10. One facing is drawn and
+the other is its mirror; the water of a cut is worked out from the stick's own path in 3D, so it leaves the tip where the tip is.
 
-![the cut from the air, its eight frames with their water](docs/made-heroine-cut.png)
+![the plain 3D mannequin walking and cutting, and Rain Girl drawn on it three times - a raincoat, a knight, a grander knight - every move the same](docs/levelup.gif)
 
-Two things she does not have a 3D clip for - struck, and worn out - were drawn straight in 2D from her standing picture:
+Struck and worn out are sheets of four moments, drawn from each look:
 
-![struck and thrown back in four moments; worn out and sitting down in four](docs/made-heroine-2d.png)
+![struck and thrown back in four moments; worn out and sitting down in four - in each of her three looks](docs/made-heroine-2d.png)
 
 ### Small things that make it a place
 

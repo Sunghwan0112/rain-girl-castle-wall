@@ -1,8 +1,12 @@
 // Rain Girl - The Castle Wall: a side-scrolling hunting game made as an example for SpriteCast's side view ("view": "side").
-// The girl is SpriteCast's export for Phaser (assets/raingirl/raingirl.js): walk, stand, the two cuts with their water, jump, the
-// ladder. The monsters (SpriteCast's creature.py - creatures/; the first three with tools/monster2d.py) and the board (tools/mapart.py)
+// The girl is drawn straight in 2D on SpriteCast's girl mannequin (creature.py) - no 3D model of her - in three looks she puts on as she
+// levels up: a raincoat and an umbrella, a knight's armour and sword, a grander knight's with a longer sword. One set of guides drawn three
+// times, so every look moves the same. Each is SpriteCast's export for Phaser (assets/raingirl*/): walk, stand, the two cuts with their
+// water, the wind-up and the way back, jump, the cut in the air, the ladder; struck and worn out drawn as sheets. The monsters (SpriteCast's creature.py - creatures/; the first three with tools/monster2d.py) and the board (tools/mapart.py)
 // were drawn straight in 2D, with no 3D model of any of them.
-import * as girl from './assets/raingirl/raingirl.js'
+import * as look1 from './assets/raingirl/raingirl.js'
+import * as look2 from './assets/raingirl2/raingirl2.js'
+import * as look3 from './assets/raingirl3/raingirl3.js'
 import { Fx } from './fx.js'                 // rain, light, shadows, the water a cut knocks loose - drawn by the game, no pictures
 import * as sound from './sound.js'          // the sounds, made by the game - no sound files
 /* global Ranking */                         // the leaderboard (ranking.js, a plain script loaded before this one)
@@ -71,9 +75,16 @@ const SPAWNS = LEVEL?.spawns ?? [
 const SINK = { ground: 16, walk: 10, tower: 10, ledge: 6 }          // (ledge: feet stand 6 px into the plank's top face - on its edge they looked perched: the user)
 const rnd = (a, b) => a + Math.random() * (b - a)
 const FONT = '"Trebuchet MS", "Segoe UI", "Noto Sans", sans-serif', TITLE = 'Georgia, "Times New Roman", serif'
-// Drawn straight in 2D from her standing picture (SpriteCast's creature.py, sheets of four moments - creatures/girl.json): struck and thrown
-// back; worn out and sitting down. Shown in place of her own frames; they face right.
-const GIRL_EXTRA = { hurt: [83, 150], down: [74, 140] }
+// HER LOOKS: from which level each is worn, its folder, how much further its sword reaches (px: the third's is a third longer), the px one whole
+// step of its walk carries her (its frame is read off how far she has walked, as the townspeople's: at SPEED that is ~27 frames a second and her
+// feet do not slide - the user chose it over 8 and 12, where they slid), and its
+// two sheets of four moments (creature.py, as creatures/girl.json says them) - struck and thrown back; worn out and sitting down - their
+// cells. Shown in place of her own frames; they face right.
+const LOOKS = [
+  { mod: look1, from: 1, dir: 'assets/raingirl/', reach: 0, step: 69.6, name: '', extra: { hurt: [90, 148], down: [68, 148] } },
+  { mod: look2, from: 5, dir: 'assets/raingirl2/', reach: 0, step: 68.0, name: "KNIGHT'S ARMOUR", extra: { hurt: [85, 148], down: [77, 148] } },
+  { mod: look3, from: 10, dir: 'assets/raingirl3/', reach: 24, step: 68.6, name: 'GRAND KNIGHT', extra: { hurt: [92, 148], down: [81, 148] } },
+]
 // The townspeople: each a design and a walk drawn on a bald mannequin's poses (creature.py). They pace a little, stand, and when she comes
 // near they turn to her and say the next of their lines. cell, step: their walk strips' (the px one whole step carries them).
 // (the guard's, the herbalist's and the boy's walks drawn again 2026-11-28 on the mannequin of four colours - every limb its own)
@@ -98,17 +109,17 @@ const KEYS = [[['\u2190', '\u2192'], 'move'], [['\u2191', '\u2193'], 'ladder'], 
 class Board extends Phaser.Scene {
   constructor() { super('board') }
   preload() {
-    girl.preload(this, 'assets/raingirl/')
+    for (const l of LOOKS) l.mod.preload(this, l.dir)
     for (const k of ['sky', 'far', 'wall', 'ground', 'ladder', 'rope', 'banner', 'plank', 'lantern', 'barrel', 'bush']) this.load.image(k, `assets/map/${k}.png`)
     this.load.image('wall-front-mask', 'assets/map/wall-front-mask.png'); this.load.image('wall-holes', 'assets/map/wall-holes.png')
-    for (const [k, c] of Object.entries(GIRL_EXTRA)) this.load.spritesheet('girl-' + k, `assets/girl/${k}.png`, { frameWidth: c[0], frameHeight: c[1] })
+    LOOKS.forEach((l, i) => { for (const [k, c] of Object.entries(l.extra)) this.load.spritesheet(`girl${i}-${k}`, `${l.dir}${k}.png`, { frameWidth: c[0], frameHeight: c[1] }) })
     for (const n of NPCS) { this.load.spritesheet(`npc-${n.key}-walk`, `assets/npc/${n.key}-walk.png`, { frameWidth: n.cell[0], frameHeight: n.cell[1] }); this.load.image(`npc-${n.key}-stand`, `assets/npc/${n.key}-stand.png`) }
     for (const d of Object.values(MONSTERS)) for (const s of ['move', 'hurt']) this.load.spritesheet(`m-${d.art}-${s}`, `assets/monsters/${d.art}-${s}.png`, { frameWidth: d[s][0], frameHeight: d[s][1] })
   }
 
   create() {
     document.getElementById('boot').textContent = ''
-    girl.create(this)
+    for (const l of LOOKS) l.mod.create(this)
     this.fx = new Fx(this, W, H)
     this.drawBoard()
     this.keys = this.input.keyboard.addKeys({ left: 'LEFT', right: 'RIGHT', up: 'UP', down: 'DOWN' })
@@ -117,13 +128,16 @@ class Board extends Phaser.Scene {
     for (const [k, what] of [['X', 'jump'], ['SPACE', 'jump'], ['Z', 'attack'], ['CTRL', 'attack']]) this.input.keyboard.on('keydown-' + k, (e) => { if (!e.repeat) this.tap[what] = true })
     this.p = { x: 240, y: 1000, vx: 0, vy: 0, facing: 'east', state: 'ground', on: PLATFORMS[0], ladder: null, drop: null, noGrab: 0,
       phase: null, queued: false, struck: new Set(), grabbing: false, land: 0, fell: 0, airCut: false, hit: 0, toward: 1, beaten: false, down: 0, hp: 100, maxhp: 100, hurt: 0, safe: 0, lv: 1, exp: 0, kills: 0 }
-    this.girl = girl.add(this, this.p.x, this.p.y, { depth: 50 }); this.shadow = this.fx.shadow(); this.look = 0
-    this.extra = this.rim(this.add.sprite(0, 0, 'girl-hurt', 0).setDepth(50).setVisible(false)); this.rim(this.girl.body)
+    // all her looks made at once, only the one she wears shown (this.girl): a level-up changes it between her moves (wear)
+    this.girls = LOOKS.map((l) => l.mod.add(this, this.p.x, this.p.y, { depth: 50 })); this.girl = this.girls[0]; this.lookIx = this.wantLook = 0
+    for (const g of this.girls.slice(1)) { g.body.setVisible(false); g.effect.setVisible(false); g.shadow.setVisible(false) }
+    this.shadow = this.fx.shadow(); this.look = 0
+    this.extra = this.rim(this.add.sprite(0, 0, 'girl0-hurt', 0).setDepth(50).setVisible(false)); for (const g of this.girls) this.rim(g.body)
     this.flash = 0; this.storm = rnd(5000, 9000); this.bolt = this.add.graphics().setDepth(-25)                 // (the bolt: in the sky, behind the wall)
     this.sheet = this.add.rectangle(0, 0, W, H, 0xdfeaff, 1).setOrigin(0).setScrollFactor(0).setDepth(880).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0)
     this.npcs = NPCS.map((n) => this.spawnNpc(n))
     this.input.keyboard.once('keydown', () => sound.start()); this.input.keyboard.on('keydown-M', () => sound.toggle())
-    this.girl.body.on('animationcomplete', () => { if (this.p.state === 'climb') this.p.grabbing = false; else this.attackStep() })
+    for (const g of this.girls) g.body.on('animationcomplete', () => { if (g !== this.girl) return; if (this.p.state === 'climb') this.p.grabbing = false; else this.attackStep() })
     this.monsters = SPAWNS.map(([type, plat, x]) => this.spawn(type, PLATFORMS[plat], x))
     this.camTarget = this.add.zone(this.p.x, this.p.y - 110, 1, 1)
     this.cameras.main.setBounds(0, 0, WORLD_W, WORLD_H).startFollow(this.camTarget, true, 0.12, 0.12)
@@ -306,6 +320,9 @@ class Board extends Phaser.Scene {
     p.noGrab = Math.max(0, p.noGrab - dt); p.safe = Math.max(0, p.safe - dt); p.hurt = Math.max(0, p.hurt - dt); p.hit = Math.max(0, p.hit - dt)
     if (p.state === 'down') return this.wornOut(dt)
     if (!p.hurt && (ax || jump || attack)) p.hit = 0                      // (she is over it as soon as she does something)
+    if (this.wantLook !== this.lookIx && p.state !== 'attack' && !p.airCut && !p.grabbing) {          // a new look earned: put on between moves
+      this.wear(this.wantLook); this.say(p.x, p.y - 210, LOOKS[this.lookIx].name, '#bfe3ff', 24); this.fx.levelUp(p.x, p.y)
+    }
     const py = p.y, an = this.girl.body.anims
 
     if (p.state === 'attack') {
@@ -360,7 +377,7 @@ class Board extends Phaser.Scene {
     // what she shows
     p.land = Math.max(0, p.land - dt); let breath = 0
     if (p.state === 'ground') {
-      if (p.vx && !p.hurt) { p.land = 0; this.show('walk') }
+      if (p.vx && !p.hurt) { p.land = 0; p.walked = (p.walked || 0) + Math.abs(p.vx) * dt / 1000; this.pose('walk', Math.floor(p.walked / LOOKS[this.lookIx].step * 8) % 8) }
       else if (p.land > 0) this.pose('jump', p.land > 120 ? 3 : 2)              // just landed: the crouch (deeper after a long fall)
       else { this.show('idle'); breath = 0.5 + 0.5 * Math.sin(this.time.now / 520) }   // standing: one picture, made to breathe (a hair taller and back)
     } else if (p.state === 'air') { if (!p.airCut) this.pose('jump', p.vy < 120 ? 0 : 1) }       // going up: the arms thrown up; coming down: the knees bending
@@ -380,10 +397,17 @@ class Board extends Phaser.Scene {
     this.look += ((p.facing === 'east' ? 80 : -80) - this.look) * Math.min(1, dt / 450)
     this.camTarget.setPosition(p.x + this.look, p.y - 110)
   }
+  // put on look i: the one worn hidden, this one shown where she is, made to start again whatever she shows next
+  wear(i) {
+    const old = this.girl, g = this.girls[i]; this.lookIx = this.wantLook = i; if (g === old) return
+    old.body.setVisible(false); old.effect.setVisible(false).anims.stop(); old.shadow.setVisible(false)
+    g.setPosition(old.x, old.y); g.body.setVisible(true).setDepth(old.body.depth); g.effect.setDepth(old.effect.depth); g.current = null
+    g.body.anims.timeScale = g.effect.anims.timeScale = 1; this.girl = g; this.posed = null
+  }
   endAirCut() { this.p.airCut = false; this.girl.body.anims.timeScale = this.girl.effect.anims.timeScale = 1 }
   // one of her drawn-in-2D moments where she is (they face right: she is turned toward what struck her, and thrown the other way)
   showExtra(kind, i) {
-    const p = this.p, ch = GIRL_EXTRA[kind][1]; this.extra.setTexture('girl-' + kind, i).setOrigin(0.5, (ch - 2) / ch).setFlipX(p.toward < 0).setPosition(Math.round(p.x), Math.round(p.y)).setVisible(true)
+    const p = this.p, ch = LOOKS[this.lookIx].extra[kind][1]; this.extra.setTexture(`girl${this.lookIx}-${kind}`, i).setOrigin(0.5, (ch - 2) / ch).setFlipX(p.toward < 0).setPosition(Math.round(p.x), Math.round(p.y)).setVisible(true)
     this.girl.body.setVisible(false); this.girl.effect.setVisible(false)
   }
   hideExtra() { if (this.extra.visible) { this.extra.setVisible(false); this.girl.body.setVisible(true) } }
@@ -426,7 +450,8 @@ class Board extends Phaser.Scene {
   }
 
   strike(cut) {
-    const p = this.p, s = p.facing === 'east' ? 1 : -1, [bx0, bx1, by0, by1] = cut.box
+    const p = this.p, s = p.facing === 'east' ? 1 : -1, r = LOOKS[this.lookIx].reach          // (a longer sword: further ahead, behind for the backhand, higher)
+    const [bx0, bx1, by0, by1] = [cut.box[0] < 0 ? cut.box[0] - r : cut.box[0], cut.box[1] + r, cut.box[2] - r / 2, cut.box[3]]
     const x0 = p.x + Math.min(bx0 * s, bx1 * s), x1 = p.x + Math.max(bx0 * s, bx1 * s), y0 = p.y + by0, y1 = p.y + by1
     let hit = false
     for (const m of this.monsters) {
@@ -449,6 +474,7 @@ class Board extends Phaser.Scene {
       p.exp -= 20 + 15 * (p.lv - 1); p.lv++; p.maxhp += 10; p.hp = p.maxhp
       this.say(p.x, p.y - 180, 'LEVEL UP', '#ffe27a', 30); this.fx.levelUp(p.x, p.y); sound.levelUp()
     }
+    this.wantLook = LOOKS.reduce((k, l, i) => (p.lv >= l.from ? i : k), 0)
   }
 
   // a number or a word that jumps out where something happened, rises and fades
@@ -681,7 +707,7 @@ class Board extends Phaser.Scene {
     const p = this.p
     Object.assign(p, { x: 240, y: 1000, vx: 0, vy: 0, facing: 'east', state: 'ground', on: PLATFORMS[0], ladder: null, drop: null, noGrab: 0, phase: null, queued: false, grabbing: false,
       land: 0, airCut: false, hit: 0, toward: 1, beaten: false, down: 0, hp: 100, maxhp: 100, hurt: 0, safe: 0, lv: 1, exp: 0, kills: 0 })
-    this.endAirCut(); this.extra.setAlpha(1); this.hideExtra(); this.hpShown = 100
+    this.endAirCut(); this.wear(0); this.extra.setAlpha(1); this.hideExtra(); this.hpShown = 100
     for (const m of this.monsters) this.wake(m, 1)
     sound.music('title'); this.mode = 'title'; this.run = { left: ROUND_S * 1000, score: 0, round: 1 }; this.endBox.setVisible(false); this.card.setAlpha(1); this.board.setAlpha(1); this.cameras.main.fadeIn(400, 10, 14, 22)
   }

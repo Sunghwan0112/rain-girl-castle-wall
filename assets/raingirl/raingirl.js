@@ -15,14 +15,14 @@ export const ANIMS = {
   "png": "walk-east.png",
   "n": 8,
   "cell": [
-   109,
-   144
+   128,
+   150
   ],
   "anchor": [
-   54.5,
-   143.2
+   64.0,
+   148.0
   ],
-  "fps": 6.76,
+  "fps": 8.0,
   "loop": true,
   "shadow": null,
   "effect": null
@@ -31,14 +31,14 @@ export const ANIMS = {
   "png": "idle-east.png",
   "n": 1,
   "cell": [
-   109,
-   144
+   128,
+   150
   ],
   "anchor": [
-   54.5,
-   143.2
+   64.0,
+   148.0
   ],
-  "fps": 6.76,
+  "fps": 8.0,
   "loop": true,
   "shadow": null,
   "effect": null
@@ -47,14 +47,14 @@ export const ANIMS = {
   "png": "walk-west.png",
   "n": 8,
   "cell": [
-   109,
-   144
+   128,
+   150
   ],
   "anchor": [
-   54.5,
-   143.2
+   64.0,
+   148.0
   ],
-  "fps": 6.76,
+  "fps": 8.0,
   "loop": true,
   "shadow": null,
   "effect": null
@@ -63,14 +63,14 @@ export const ANIMS = {
   "png": "idle-west.png",
   "n": 1,
   "cell": [
-   109,
-   144
+   128,
+   150
   ],
   "anchor": [
-   54.5,
-   143.2
+   64.0,
+   148.0
   ],
-  "fps": 6.76,
+  "fps": 8.0,
   "loop": true,
   "shadow": null,
   "effect": null
@@ -79,12 +79,12 @@ export const ANIMS = {
   "png": "downward-east.png",
   "n": 8,
   "cell": [
-   185,
+   196,
    179
   ],
   "anchor": [
-   92.5,
-   178.4
+   98.0,
+   172.0
   ],
   "fps": 14.3,
   "loop": false,
@@ -92,28 +92,35 @@ export const ANIMS = {
   "effect": {
    "png": "downward-east-effect.png",
    "cell": [
-    389,
-    229
+    490,
+    195
    ],
    "offset": [
-    58,
-    -42
+    -110,
+    -7
    ],
    "n": 24,
    "per": 3,
-   "cols": 4
+   "cols": 3,
+   "sheets": [
+    {
+     "png": "downward-east-effect.png",
+     "n": 24,
+     "cols": 3
+    }
+   ]
   }
  },
  "downward-west": {
   "png": "downward-west.png",
   "n": 8,
   "cell": [
-   185,
+   196,
    179
   ],
   "anchor": [
-   92.5,
-   178.4
+   98.0,
+   172.0
   ],
   "fps": 14.3,
   "loop": false,
@@ -121,27 +128,34 @@ export const ANIMS = {
   "effect": {
    "png": "downward-west-effect.png",
    "cell": [
-    389,
-    229
+    490,
+    195
    ],
    "offset": [
-    -262,
-    -42
+    -184,
+    -7
    ],
    "n": 24,
    "per": 3,
-   "cols": 4
+   "cols": 3,
+   "sheets": [
+    {
+     "png": "downward-west-effect.png",
+     "n": 24,
+     "cols": 3
+    }
+   ]
   }
  },
  "backhand-east": {
   "png": "backhand-east.png",
   "n": 8,
   "cell": [
-   174,
-   161
+   160,
+   164
   ],
   "anchor": [
-   87.0,
+   80.0,
    159.0
   ],
   "fps": 14.3,
@@ -150,27 +164,34 @@ export const ANIMS = {
   "effect": {
    "png": "backhand-east-effect.png",
    "cell": [
-    648,
-    366
+    423,
+    298
    ],
    "offset": [
-    -249,
-    -202
+    -87,
+    -131
    ],
    "n": 24,
    "per": 3,
-   "cols": 4
+   "cols": 4,
+   "sheets": [
+    {
+     "png": "backhand-east-effect.png",
+     "n": 24,
+     "cols": 4
+    }
+   ]
   }
  },
  "backhand-west": {
   "png": "backhand-west.png",
   "n": 8,
   "cell": [
-   174,
-   161
+   160,
+   164
   ],
   "anchor": [
-   87.0,
+   80.0,
    159.0
   ],
   "fps": 14.3,
@@ -179,30 +200,37 @@ export const ANIMS = {
   "effect": {
    "png": "backhand-west-effect.png",
    "cell": [
-    648,
-    366
+    423,
+    298
    ],
    "offset": [
-    -225,
-    -202
+    -176,
+    -131
    ],
    "n": 24,
    "per": 3,
-   "cols": 4
+   "cols": 4,
+   "sheets": [
+    {
+     "png": "backhand-west-effect.png",
+     "n": 24,
+     "cols": 4
+    }
+   ]
   }
  },
  "ready-east": {
   "png": "ready-east.png",
   "n": 3,
   "cell": [
-   110,
-   141
+   124,
+   149
   ],
   "anchor": [
-   55.0,
-   139.9
+   62.0,
+   147.0
   ],
-  "fps": 9.0,
+  "fps": 9,
   "loop": false,
   "shadow": null,
   "effect": null
@@ -211,14 +239,14 @@ export const ANIMS = {
   "png": "ready-west.png",
   "n": 3,
   "cell": [
-   110,
-   141
+   124,
+   149
   ],
   "anchor": [
-   55.0,
-   139.9
+   62.0,
+   147.0
   ],
-  "fps": 9.0,
+  "fps": 9,
   "loop": false,
   "shadow": null,
   "effect": null
@@ -227,14 +255,14 @@ export const ANIMS = {
   "png": "recover-east.png",
   "n": 4,
   "cell": [
-   138,
-   143
+   120,
+   146
   ],
   "anchor": [
-   69.0,
-   142.4
+   60.0,
+   146.0
   ],
-  "fps": 9.0,
+  "fps": 9,
   "loop": false,
   "shadow": null,
   "effect": null
@@ -243,14 +271,14 @@ export const ANIMS = {
   "png": "recover-west.png",
   "n": 4,
   "cell": [
-   138,
-   143
+   120,
+   146
   ],
   "anchor": [
-   69.0,
-   142.4
+   60.0,
+   146.0
   ],
-  "fps": 9.0,
+  "fps": 9,
   "loop": false,
   "shadow": null,
   "effect": null
@@ -259,14 +287,14 @@ export const ANIMS = {
   "png": "recover1-east.png",
   "n": 3,
   "cell": [
-   197,
-   146
+   152,
+   150
   ],
   "anchor": [
-   98.5,
-   145.4
+   76.0,
+   148.0
   ],
-  "fps": 9.0,
+  "fps": 9,
   "loop": false,
   "shadow": null,
   "effect": null
@@ -275,14 +303,14 @@ export const ANIMS = {
   "png": "recover1-west.png",
   "n": 3,
   "cell": [
-   197,
-   146
+   152,
+   150
   ],
   "anchor": [
-   98.5,
-   145.4
+   76.0,
+   148.0
   ],
-  "fps": 9.0,
+  "fps": 9,
   "loop": false,
   "shadow": null,
   "effect": null
@@ -291,14 +319,14 @@ export const ANIMS = {
   "png": "jump-east.png",
   "n": 4,
   "cell": [
-   136,
-   213
+   130,
+   220
   ],
   "anchor": [
-   68.0,
-   212.6
+   65.0,
+   216.0
   ],
-  "fps": 9.0,
+  "fps": 9,
   "loop": false,
   "shadow": null,
   "effect": null
@@ -307,14 +335,14 @@ export const ANIMS = {
   "png": "jump-west.png",
   "n": 4,
   "cell": [
-   136,
-   213
+   130,
+   220
   ],
   "anchor": [
-   68.0,
-   212.6
+   65.0,
+   216.0
   ],
-  "fps": 9.0,
+  "fps": 9,
   "loop": false,
   "shadow": null,
   "effect": null
@@ -323,12 +351,12 @@ export const ANIMS = {
   "png": "jump_cut-east.png",
   "n": 8,
   "cell": [
-   160,
-   198
+   180,
+   197
   ],
   "anchor": [
-   80.0,
-   197.2
+   90.0,
+   190.0
   ],
   "fps": 14.3,
   "loop": false,
@@ -336,28 +364,35 @@ export const ANIMS = {
   "effect": {
    "png": "jump_cut-east-effect.png",
    "cell": [
-    402,
-    245
+    356,
+    210
    ],
    "offset": [
-    33,
-    -41
+    21,
+    -3
    ],
    "n": 24,
    "per": 3,
-   "cols": 4
+   "cols": 4,
+   "sheets": [
+    {
+     "png": "jump_cut-east-effect.png",
+     "n": 24,
+     "cols": 4
+    }
+   ]
   }
  },
  "jump_cut-west": {
   "png": "jump_cut-west.png",
   "n": 8,
   "cell": [
-   160,
-   198
+   180,
+   197
   ],
   "anchor": [
-   80.0,
-   197.2
+   90.0,
+   190.0
   ],
   "fps": 14.3,
   "loop": false,
@@ -365,30 +400,37 @@ export const ANIMS = {
   "effect": {
    "png": "jump_cut-west-effect.png",
    "cell": [
-    402,
-    245
+    356,
+    210
    ],
    "offset": [
-    -275,
-    -41
+    -197,
+    -3
    ],
    "n": 24,
    "per": 3,
-   "cols": 4
+   "cols": 4,
+   "sheets": [
+    {
+     "png": "jump_cut-west-effect.png",
+     "n": 24,
+     "cols": 4
+    }
+   ]
   }
  },
  "climb-east": {
   "png": "climb-east.png",
   "n": 8,
   "cell": [
-   62,
-   143
+   68,
+   148
   ],
   "anchor": [
-   31.0,
-   142.8
+   34.0,
+   143.0
   ],
-  "fps": 10.0,
+  "fps": 10,
   "loop": true,
   "shadow": null,
   "effect": null
@@ -397,14 +439,14 @@ export const ANIMS = {
   "png": "climb-west.png",
   "n": 8,
   "cell": [
-   62,
-   143
+   68,
+   148
   ],
   "anchor": [
-   31.0,
-   142.8
+   34.0,
+   143.0
   ],
-  "fps": 10.0,
+  "fps": 10,
   "loop": true,
   "shadow": null,
   "effect": null
@@ -413,14 +455,14 @@ export const ANIMS = {
   "png": "grab-east.png",
   "n": 3,
   "cell": [
-   104,
-   170
+   112,
+   172
   ],
   "anchor": [
-   52.0,
-   169.4
+   56.0,
+   171.0
   ],
-  "fps": 12.0,
+  "fps": 12,
   "loop": false,
   "shadow": null,
   "effect": null
@@ -429,14 +471,14 @@ export const ANIMS = {
   "png": "grab-west.png",
   "n": 3,
   "cell": [
-   104,
-   170
+   112,
+   172
   ],
   "anchor": [
-   52.0,
-   169.4
+   56.0,
+   171.0
   ],
-  "fps": 12.0,
+  "fps": 12,
   "loop": false,
   "shadow": null,
   "effect": null
@@ -445,11 +487,14 @@ export const ANIMS = {
 
 const key = k => NAME + ':' + k
 
+// an effect's sheets (a big one is cut into several, each within the 4096 px a phone's GPU takes): their texture keys, in order
+const sheets = (k, a) => (a.effect.sheets || [a.effect]).map((s, j) => [key(k) + ':effect' + (j ? ':' + j : ''), s])
+
 export function preload(scene, base = '') {
   for (const [k, a] of Object.entries(ANIMS)) {
     scene.load.spritesheet(key(k), base + a.png, { frameWidth: a.cell[0], frameHeight: a.cell[1] })
     if (a.shadow) scene.load.spritesheet(key(k) + ':shadow', base + a.shadow.png, { frameWidth: a.shadow.cell[0], frameHeight: a.shadow.cell[1] })
-    if (a.effect) scene.load.spritesheet(key(k) + ':effect', base + a.effect.png, { frameWidth: a.effect.cell[0], frameHeight: a.effect.cell[1] })
+    if (a.effect) for (const [t, s] of sheets(k, a)) scene.load.spritesheet(t, base + s.png, { frameWidth: a.effect.cell[0], frameHeight: a.effect.cell[1] })
   }
 }
 
@@ -457,8 +502,8 @@ export function create(scene) {
   for (const [k, a] of Object.entries(ANIMS)) {
     if (!scene.anims.exists(key(k)))
       scene.anims.create({ key: key(k), frames: scene.anims.generateFrameNumbers(key(k), { start: 0, end: a.n - 1 }), frameRate: a.fps, repeat: a.loop ? -1 : 0 })
-    if (a.effect && !scene.anims.exists(key(k) + ':effect'))          // a swing's effect: `per` cells to each body frame, so at `per` times the pace
-      scene.anims.create({ key: key(k) + ':effect', frames: scene.anims.generateFrameNumbers(key(k) + ':effect', { start: 0, end: a.effect.n - 1 }), frameRate: a.fps * a.effect.per, repeat: a.loop ? -1 : 0 })
+    if (a.effect && !scene.anims.exists(key(k) + ':effect'))          // a swing's effect: `per` cells to each body frame, so at `per` times the pace; its frames run on from one sheet to the next
+      scene.anims.create({ key: key(k) + ':effect', frames: sheets(k, a).flatMap(([t, s]) => scene.anims.generateFrameNumbers(t, { start: 0, end: (s.n ?? a.effect.n) - 1 })), frameRate: a.fps * a.effect.per, repeat: a.loop ? -1 : 0 })
   }
 }
 

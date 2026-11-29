@@ -9,17 +9,17 @@
 // shown last stays, so walking straight across does not flicker; with none shown yet, the one turned more toward the viewer.
 export const FACINGS = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west']
 export const NAME = "raingirl"
-export const SHADOW_ALPHA = 0.3
+export const SHADOW_ALPHA = 0.35
 export const ANIMS = {
  "walk-east": {
   "png": "walk-east.png",
   "n": 8,
   "cell": [
-   128,
+   126,
    150
   ],
   "anchor": [
-   64.0,
+   63.0,
    148.0
   ],
   "fps": 8.0,
@@ -31,11 +31,11 @@ export const ANIMS = {
   "png": "idle-east.png",
   "n": 1,
   "cell": [
-   128,
+   126,
    150
   ],
   "anchor": [
-   64.0,
+   63.0,
    148.0
   ],
   "fps": 8.0,
@@ -47,11 +47,11 @@ export const ANIMS = {
   "png": "walk-west.png",
   "n": 8,
   "cell": [
-   128,
+   126,
    150
   ],
   "anchor": [
-   64.0,
+   63.0,
    148.0
   ],
   "fps": 8.0,
@@ -63,11 +63,11 @@ export const ANIMS = {
   "png": "idle-west.png",
   "n": 1,
   "cell": [
-   128,
+   126,
    150
   ],
   "anchor": [
-   64.0,
+   63.0,
    148.0
   ],
   "fps": 8.0,

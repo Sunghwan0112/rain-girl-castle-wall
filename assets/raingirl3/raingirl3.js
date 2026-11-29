@@ -9,7 +9,7 @@
 // shown last stays, so walking straight across does not flicker; with none shown yet, the one turned more toward the viewer.
 export const FACINGS = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west']
 export const NAME = "raingirl3"
-export const SHADOW_ALPHA = 0.3
+export const SHADOW_ALPHA = 0.35
 export const ANIMS = {
  "walk-east": {
   "png": "walk-east.png",

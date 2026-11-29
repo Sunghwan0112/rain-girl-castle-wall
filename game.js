@@ -81,8 +81,8 @@ const FONT = '"Trebuchet MS", "Segoe UI", "Noto Sans", sans-serif', TITLE = 'Geo
 // two sheets of four moments (creature.py, as creatures/girl.json says them) - struck and thrown back; worn out and sitting down - their
 // cells. Shown in place of her own frames; they face right.
 const LOOKS = [
-  { mod: look1, from: 1, dir: 'assets/raingirl/', reach: 0, step: 69.6, name: '', extra: { hurt: [90, 148], down: [68, 148] } },
-  { mod: look2, from: 5, dir: 'assets/raingirl2/', reach: 0, step: 68.0, name: "KNIGHT'S ARMOUR", extra: { hurt: [85, 148], down: [77, 148] } },
+  { mod: look1, from: 1, dir: 'assets/raingirl/', reach: 0, step: 69.3, name: '', extra: { hurt: [90, 148], down: [68, 148] } },
+  { mod: look2, from: 5, dir: 'assets/raingirl2/', reach: 0, step: 67.4, name: "KNIGHT'S ARMOUR", extra: { hurt: [85, 148], down: [77, 148] } },
   { mod: look3, from: 10, dir: 'assets/raingirl3/', reach: 24, step: 68.6, name: 'GRAND KNIGHT', extra: { hurt: [92, 148], down: [81, 148] } },
 ]
 // The townspeople: each a design and a walk drawn on a bald mannequin's poses (creature.py). They pace a little, stand, and when she comes
@@ -90,11 +90,11 @@ const LOOKS = [
 // (the guard's, the herbalist's and the boy's walks drawn again 2026-11-28 on the mannequin of four colours - every limb its own)
 // (the steps measured again 2026-11-27 from the planted foot only - before, guard 83.7, herbalist 82.3, boy 44.2: their feet slid; boar 17, stag 61.1)
 const NPCS = [
-  { key: 'guard', title: 'ALDRIC  \u00b7  GATE GUARD', cell: [108, 191], step: 90.1, plat: 0, x: 410, x0: 365, x1: 470, speed: 34,
+  { key: 'guard', title: 'ALDRIC  \u00b7  GATE GUARD', cell: [108, 192], step: 89.7, plat: 0, x: 410, x0: 365, x1: 470, speed: 34,
     lines: ['Three days of rain. The wall has woken up.', 'Mind the wolves up on the wall-walk.', 'The boar runs at whoever stands still. So do not.'] },
   { key: 'herbalist', title: 'MAREN  \u00b7  HERBALIST', cell: [101, 185], step: 88.6, plat: 0, x: 560, x0: 505, x1: 640, speed: 40,
     lines: ['Puddles hop. Clouds sulk. Catch them anyway.', 'A stag made of mist. Have you ever?', 'Bring me twenty and I will have rainwater for a year.'] },
-  { key: 'boy', title: 'PIP', cell: [62, 125], step: 47.1, plat: 4, x: 230, x0: 170, x1: 420, speed: 52,
+  { key: 'boy', title: 'PIP', cell: [62, 125], step: 46.9, plat: 4, x: 230, x0: 170, x1: 420, speed: 52,
     lines: ['I climbed the ladder all by myself!', 'Jump, then hold UP - you can grab the high ladders.', 'Press Z in the air. Go on, try it!'] },
 ]
 // The lights: each lantern's picture hangs from (x, y); its light is 34 px in and 44 px down. Four along the wall, and one each side of the two gates.
